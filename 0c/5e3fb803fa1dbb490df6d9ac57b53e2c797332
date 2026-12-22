@@ -1,0 +1,21 @@
+web/data.json
+  s_024776434b4138::t_73273d1de7f75d 119-138,244-263,461-480,586-605,698-717,1150,2699,2766
+web/index.html
+  s_024776434b4138::t_10f0a6d0c2c677 1104-1123,1229-1248,1446-1465,1571-1590,1683-1702,2135,3684,3751
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0c5e3fb803fa1dbb490df6d9ac57b53e2c797332",
+  "prompts": {},
+  "sessions": {
+    "s_024776434b4138": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "d7268d05-966e-472a-9645-4c43365e8cf0",
+        "model": "gemini-3.5-flash"
+      },
+      "human_author": "Pradnya Tukaram Shelar <pradnya.shelar@deliveryhero.com>"
+    }
+  }
+}
