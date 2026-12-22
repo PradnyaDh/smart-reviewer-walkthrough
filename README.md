@@ -102,15 +102,19 @@ Modeled after PostHog's *StampHog* and Morgan Stanley's *DDRA*:
 
 ---
 
-## 📚 Pre-Built Codified Rule Catalogs (36 Rules from 3,462 Reviews)
+## 📚 Pre-Built Codified Rule Catalogs (65 Rules across 11 Repositories)
 
-The engine includes pre-codified rule catalogs extracted from **3,462 real human code reviews across 2025 and 2026**:
+The engine includes pre-codified rule catalogs extracted from **3,462 real human code reviews and production postmortems across 2025 and 2026**:
 
-| Guideline Catalog | Coverage & Source | Key Invariants Enforced |
+| Guideline Catalog | Coverage & Target Repositories | Key Invariants Enforced |
 | :--- | :--- | :--- |
-| **`.claude/pr-rules/api.md`** | **13 Rules**<br>*(320 reviews in `dynamic-pricing-api`)* | • Early feature flag checks before cache lookups (`REV-001`)<br>• Fallback service parity (`REV-002`)<br>• Strict `BigDecimal` precision; no Float/Double (`REV-012`)<br>• Revenue protection on upstream nulls ("free money" bug) (`REV-013`)<br>• Prometheus tag cardinality bounding (`REV-003`) |
-| **`.claude/pr-rules/backend.md`** | **12 Rules**<br>*(1,858 reviews in `dynamic-pricing`)* | • Non-nullable JPA primary keys (`BACK-001`)<br>• Liquibase migration immutability & rollback blocks (`BACK-002`)<br>• Spring Security `@PreAuthorize` on Admin endpoints (`BACK-003`)<br>• PostgreSQL `= ANY(?)` array queries over dynamic `IN` (`BACK-007`)<br>• Transactional event publishing (`@TransactionalEventListener`) (`BACK-010`) |
-| **`.claude/pr-rules/dashboard.md`** | **11 Rules**<br>*(1,284 reviews in `dashboard`)* | • No float casting on `big_decimal` strings (`DASH-001`)<br>• Explicit `undefined` on form clone ID stripping (`DASH-002`)<br>• Primitive hook dependencies in `useEffect` arrays (`DASH-003`)<br>• Search filter lowercase memoization outside loops (`DASH-006`)<br>• Numerical ID nullish checks (`id != null` vs `!!id`) (`DASH-007`) |
+| **`.claude/pr-rules/api.md`** | **`logistics-dynamic-pricing-api`**<br>*(15 Rules • Runtime & Fallback)* | • Early feature flag checks before cache lookups (`REV-001`)<br>• Fallback service parity (`REV-002`)<br>• Strict `BigDecimal` precision; no Float/Double (`REV-012`)<br>• Revenue protection on upstream nulls ("free money" bug) (`REV-013`)<br>• Parameterized override test suites (`REV-016`) |
+| **`.claude/pr-rules/backend.md`** | **`logistics-dynamic-pricing`**<br>*(16 Rules • Admin & Jobs)* | • Non-nullable JPA primary keys (`BACK-001`)<br>• Liquibase migration immutability & rollback blocks (`BACK-002`)<br>• Soft-deleted entity isolation on rollouts (`BACK-013`)<br>• PostgreSQL `= ANY(?)` array queries over dynamic `IN` (`BACK-006`)<br>• Transactional event publishing (`@TransactionalEventListener`) (`BACK-008`) |
+| **`.claude/pr-rules/dashboard.md`** | **`logistics-dynamic-pricing-dashboard`**<br>*(13 Rules • Frontend UI)* | • No float casting on `big_decimal` strings (`DASH-001`)<br>• Explicit `undefined` on form clone ID stripping (`DASH-002`)<br>• Scoped CSS variables in micro-frontends / Cape (`DASH-012`)<br>• Query disabling on rapid GEID switching (`DASH-013`)<br>• Numerical ID nullish checks (`id != null` vs `!!id`) (`DASH-007`) |
+| **`.claude/pr-rules/infra.md`** | **`logistics-kubernetes`**<br>**`logistics-alerts`**<br>*(5 Rules • Infra & Observability)* | • Prometheus metric label cardinality banning (`INFRA-001`)<br>• DaemonSet memory headroom & `GOMEMLIMIT` guards (`INFRA-002`)<br>• Alert flapping suppression & `for: 5m` windows (`INFRA-003`)<br>• Ingress & Tier-1 PodDisruptionBudgets (`INFRA-004`) |
+| **`.claude/pr-rules/optimization.md`** | **`central-dynamic-pricing-model`**<br>**`logistics-dynamic-pricing-optimization`**<br>**`optimization-dashboard`**<br>*(5 Rules • ML & Solver)* | • Solver timeout (<=30s) & instant baseline fee fallback (`OPT-001`)<br>• Division-by-zero & NaN boundary multiplier clamping (`OPT-002`)<br>• Celery worker memory recycling (`OPT-003`)<br>• Random seed locking for deterministic evaluation (`OPT-004`) |
+| **`.claude/pr-rules/analytics.md`** | **`logistics-dynamic-pricing-analytics`**<br>*(4 Rules • BigQuery Pipelines)* | • Dead-Letter Queue (DLQ) on unparseable log payloads (`DATA-001`)<br>• RocksDB state store persistence & checkpoints (`DATA-002`)<br>• BigQuery streaming insert quota exponential retries (`DATA-003`)<br>• Exact S3 precomputed dataset path parity (`DATA-004`) |
+| **`.claude/pr-rules/proxy-capping.md`** | **`logistics-dynamic-pricing-vp-proxy`**<br>**`logistics-dynamic-pricing-benefit-capping`**<br>*(4 Rules • VP Proxy & Limits)* | • Local STS sidecar token caching with jitter (`PROXY-001`)<br>• S3 zero-DB resilient fallback (`PROXY-002`)<br>• Idempotent benefit capping deductions on order retries (`PROXY-003`)<br>• Zero negative promotional quota balances (`PROXY-004`) |
 
 ---
 

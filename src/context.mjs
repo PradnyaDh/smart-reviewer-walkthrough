@@ -130,7 +130,7 @@ export async function loadRepoContext({ owner, repo, ref, changedFiles = [], dif
   }
 
   // =========================================================================
-  // TIER 3: Scoped Target Repo Memory (Remote GitHub Fetch)
+  // TIER 3: Scoped Target Repo Memory (Remote GitHub Fetch + Local Fallback)
   // =========================================================================
   const candidatePaths = buildCandidatePaths(changedFiles);
   const remoteLoaded = [];
@@ -143,10 +143,35 @@ export async function loadRepoContext({ owner, repo, ref, changedFiles = [], dif
     }
   }
 
+  // Local fallback mapping if target repository does not have in-repo .claude/pr-rules yet
+  const REPO_TO_LOCAL_RULE_FILE = {
+    "logistics-dynamic-pricing-api": "api.md",
+    "logistics-dynamic-pricing": "backend.md",
+    "logistics-dynamic-pricing-dashboard": "dashboard.md",
+    "logistics-kubernetes": "infra.md",
+    "logistics-alerts": "infra.md",
+    "central-dynamic-pricing-model": "optimization.md",
+    "logistics-dynamic-pricing-optimization": "optimization.md",
+    "logistics-dynamic-pricing-optimization-dashboard": "optimization.md",
+    "logistics-dynamic-pricing-analytics": "analytics.md",
+    "logistics-dynamic-pricing-vp-proxy": "proxy-capping.md",
+    "logistics-dynamic-pricing-benefit-capping": "proxy-capping.md",
+  };
+
+  const localRuleName = REPO_TO_LOCAL_RULE_FILE[repo];
+  if (localRuleName) {
+    const localRulePath = path.join(__dirname, "../.claude/pr-rules", localRuleName);
+    if (fs.existsSync(localRulePath)) {
+      const localContent = fs.readFileSync(localRulePath, "utf8");
+      remoteLoaded.push({ path: `.claude/pr-rules/${localRuleName} (local catalog)`, content: localContent });
+      filesLoaded.push(`.claude/pr-rules/${localRuleName}`);
+    }
+  }
+
   if (remoteLoaded.length > 0) {
-    tiersLoaded.push(`Remote Repo Rules (${remoteLoaded.map((f) => f.path).join(", ")})`);
+    tiersLoaded.push(`Repo Rules (${remoteLoaded.map((f) => f.path).join(", ")})`);
     const remoteLines = [
-      "#### 📚 Tier 3: Repository-Specific Rules (from GitHub)",
+      "#### 📚 Tier 3: Repository-Specific Rules & Guidelines",
       "",
     ];
     for (const { path, content } of remoteLoaded) {

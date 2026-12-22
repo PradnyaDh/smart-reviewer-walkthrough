@@ -404,6 +404,114 @@
       "topic": "Query Disabling on Rapid Entity Switching",
       "rule": "Always set enabled: Boolean(entityId) and invalidate/cancel stale in-flight queries when the active country or GEID changes, preventing race conditions where responses for a previous market populate the current view.",
       "triggers": ["enabled:", "useQuery", "GEID", "entityId", "queryClient"]
+    },
+    {
+      "id": "INFRA-001",
+      "topic": "Prometheus Metric Label Cardinality Banning",
+      "rule": "Never introduce dynamic identifiers (order_id, customer_id, vendor_id, unbounded URL paths) into Prometheus alert rule labels or query aggregations. High cardinality triggers Thanos/Prometheus scraper OOM crashes.",
+      "triggers": ["expr:", "labels:", "alert:", "PrometheusRule", "cardinality"]
+    },
+    {
+      "id": "INFRA-002",
+      "topic": "DaemonSet Memory Headroom & GOMEMLIMIT",
+      "rule": "DaemonSet containers (e.g. OpenTelemetry Collector, Fluent Bit) must define explicit resources.limits.memory and matching GOMEMLIMIT to prevent node-level memory exhaustion cascades (preventing EU-0 incident #106464).",
+      "triggers": ["DaemonSet", "GOMEMLIMIT", "resources:", "limits:", "fluentbit"]
+    },
+    {
+      "id": "INFRA-003",
+      "topic": "Alert Flapping Suppression & Duration Windows",
+      "rule": "All non-critical Prometheus alerting rules must specify a minimum 'for: 5m' (or 10m) evaluation window. Never trigger alerts on instantaneous single-scrape spikes (for: 0m) to prevent alert fatigue.",
+      "triggers": ["for: 0m", "for: 1m", "for: 5m", "severity: warning", "alert:"]
+    },
+    {
+      "id": "INFRA-004",
+      "topic": "Ingress & Critical Service PodDisruptionBudgets",
+      "rule": "Ingress proxies (Envoy, Contour) and Tier-1 checkout microservices must define a PodDisruptionBudget (minAvailable: 50% or maxUnavailable: 1) so rolling node upgrades never terminate all ingress pods simultaneously.",
+      "triggers": ["PodDisruptionBudget", "minAvailable", "maxUnavailable", "envoy"]
+    },
+    {
+      "id": "INFRA-005",
+      "topic": "Cell-Based & Multi-Region Tag Consistency",
+      "rule": "When configuring Prometheus alerts or Helm templates across regional cells, ensure entity/cell selectors (dh_country, global_entity_id, cluster_name) match exact telemetry tags to prevent multi-region alert storms.",
+      "triggers": ["dh_country", "global_entity_id", "cluster_name", "cell"]
+    },
+    {
+      "id": "OPT-001",
+      "topic": "Solver Timeout & Instant Baseline Fallback",
+      "rule": "Mathematical solvers must enforce an explicit execution timeout (timeout <= 30s). If solver computation exceeds the threshold or fails to converge, immediately return the static baseline fee schedule without blocking downstream consumers.",
+      "triggers": ["solve", "timeout", "solver", "optimization", "optimizer"]
+    },
+    {
+      "id": "OPT-002",
+      "topic": "Division-by-Zero & NaN Boundary Clamping",
+      "rule": "Price sensitivity curves and elasticity calculations must guard against division-by-zero (delta == 0). Outputs must be clamped to safe operational limits (0.0 <= surcharge_multiplier <= 3.0) before broadcasting.",
+      "triggers": ["multiplier", "elasticity", "sensitivity", "gradient", "clamp"]
+    },
+    {
+      "id": "OPT-003",
+      "topic": "Celery & Worker Memory Recycling",
+      "rule": "Celery background workers executing batch optimization runs must configure --max-tasks-per-child=100 (or max_memory_per_child) to recycle worker memory and prevent node-level OOMs from large NumPy/Pandas matrices.",
+      "triggers": ["celery", "worker", "tasks_per_child", "numpy", "pandas"]
+    },
+    {
+      "id": "OPT-004",
+      "topic": "Deterministic Random Seeds for Evaluation",
+      "rule": "All simulation notebooks, Multi-Armed Bandit (MAB) parameter trainers, and backtesting pipelines must set an explicit random seed (torch.manual_seed(42), np.random.seed(42)) to ensure experiments are reproducible.",
+      "triggers": ["manual_seed", "random.seed", "np.random", "torch.seed", "MAB"]
+    },
+    {
+      "id": "OPT-005",
+      "topic": "Strict Protobuf Compatibility on Order Share Messages",
+      "rule": "Messages published to the order_share Kafka topic must preserve backwards compatibility. Never re-order, re-type, or re-assign existing Protobuf field tag numbers.",
+      "triggers": ["order_share", "protobuf", "proto", "KafkaMessage", "field"]
+    },
+    {
+      "id": "DATA-001",
+      "topic": "Dead-Letter Queue (DLQ) on Malformed Log Payloads",
+      "rule": "High-throughput Kafka Streams pipelines joining checkout orders with pricing business logs must route unparseable or corrupted JSON payloads to an S3/SQS dead-letter queue rather than halting the consumer stream.",
+      "triggers": ["deadletter", "dlq", "KafkaStreams", "unparseable", "deserialize"]
+    },
+    {
+      "id": "DATA-002",
+      "topic": "RocksDB State Store Persistence & Checkpoints",
+      "rule": "Stateful Kafka Streams window aggregations must store RocksDB state on a mounted persistent volume with periodic checkpointing to prevent multi-hour re-balancing rebuilds on pod restarts.",
+      "triggers": ["RocksDB", "stateStore", "persistentVolume", "windowed", "checkpoint"]
+    },
+    {
+      "id": "DATA-003",
+      "topic": "BigQuery Streaming Insert Quotas & Exponential Retries",
+      "rule": "BigQuery table insertion clients must handle 403 QuotaExceeded and 503 ServiceUnavailable with exponential backoff and jittered retry configurations.",
+      "triggers": ["BigQuery", "QuotaExceeded", "insertAll", "retry", "backoff"]
+    },
+    {
+      "id": "DATA-004",
+      "topic": "Exact S3 Precomputed Dataset Path Parity",
+      "rule": "Batch jobs exporting compiled pricing datasets to AWS S3 must strictly conform to the runtime dataset loader contract (preventing Woowa Korea incident #3838). Bucket prefixes and hash manifests must match identically.",
+      "triggers": ["s3://", "precomputed", "dataset", "exportPath", "manifest"]
+    },
+    {
+      "id": "PROXY-001",
+      "topic": "Local STS Sidecar Token Caching with Jitter",
+      "rule": "All authentication calls to AWS IAM / STS sidecars must cache bearer tokens in memory with a jittered expiration window (cache_ttl = token_expiry - (60s ± 15s)) to prevent synchronized token expiration storms under high checkout load.",
+      "triggers": ["sts", "sidecar", "token", "bearer", "cache_ttl"]
+    },
+    {
+      "id": "PROXY-002",
+      "topic": "S3 Zero-DB Resilient Fallback",
+      "rule": "The vp-proxy microservice must maintain a local in-memory snapshot of resolved Vendor Portal MOV and Delivery Fee rules. If AWS S3 is unreachable, the proxy must continue serving the last known valid ruleset rather than failing checkout calls.",
+      "triggers": ["vp-proxy", "VendorPortal", "fallback", "s3Fallback", "MOV"]
+    },
+    {
+      "id": "PROXY-003",
+      "topic": "Idempotent Benefit Capping Deductions",
+      "rule": "Promotional quota deductions and subscription discount counters must be strictly idempotent using unique order_id deduplication keys. Network retries must never double-count customer usage against benefit ceilings.",
+      "triggers": ["benefit-capping", "capping", "deduct", "idempotent", "order_id"]
+    },
+    {
+      "id": "PROXY-004",
+      "topic": "Zero Negative Quota Invariant",
+      "rule": "Benefit capping evaluators must assert that remaining promotional allowance satisfies allowance >= 0. When a customer exhausts their campaign quota, the discount must clamp to 0.0 immediately without bleeding negative charges.",
+      "triggers": ["allowance", "quota", "capping", "discount", "negative"]
     }
   ]
 }
