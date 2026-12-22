@@ -983,12 +983,12 @@
     const EMBEDDED_DATA = {
   "metrics": {
     "totalEvaluated": 37,
-    "avgAgeDays": 93.5,
-    "medianAgeDays": 8.5,
-    "fastTrackCount": 10,
-    "fastTrackPercentage": "27%",
-    "escalatedCount": 25,
-    "escalatedPercentage": "68%",
+    "avgAgeDays": 109.3,
+    "medianAgeDays": 19.8,
+    "fastTrackCount": 6,
+    "fastTrackPercentage": "16%",
+    "escalatedCount": 29,
+    "escalatedPercentage": "78%",
     "targetLifetimeHours": 48,
     "targetFirstReviewHours": 4,
     "targetRoundTrips": 1.5
@@ -1215,7 +1215,7 @@
       "repoName": "logistics-dynamic-pricing",
       "draft": false,
       "createdAt": "2026-12-10T13:12:08Z",
-      "ageDays": 12.3,
+      "ageDays": 12.4,
       "additions": 179,
       "deletions": 0,
       "totalLines": 179,
@@ -1612,7 +1612,7 @@
       "repoName": "logistics-dynamic-pricing-api",
       "draft": false,
       "createdAt": "2026-12-03T08:20:54Z",
-      "ageDays": 19.5,
+      "ageDays": 19.6,
       "additions": 125,
       "deletions": 6066,
       "totalLines": 6191,
@@ -1786,7 +1786,7 @@
       "repoName": "logistics-dynamic-pricing-api",
       "draft": true,
       "createdAt": "2026-12-04T13:11:52Z",
-      "ageDays": 18.3,
+      "ageDays": 18.4,
       "additions": 473,
       "deletions": 1,
       "totalLines": 474,
@@ -2252,7 +2252,7 @@
       "repoName": "logistics-dynamic-pricing-optimization",
       "draft": false,
       "createdAt": "2026-12-17T17:58:44Z",
-      "ageDays": 5.1,
+      "ageDays": 5.2,
       "additions": 27,
       "deletions": 109,
       "totalLines": 136,
@@ -3015,58 +3015,6 @@
       "aiReview": null
     },
     {
-      "number": 16671,
-      "title": "[LAAS-4552] AVA API: Helm fallback for delivery-area event switches",
-      "author": "volkangms",
-      "url": "https://github.com/deliveryhero/logistics-kubernetes/pull/16671",
-      "repo": "deliveryhero/logistics-kubernetes",
-      "repoName": "logistics-kubernetes",
-      "draft": false,
-      "createdAt": "2026-12-18T15:07:38Z",
-      "ageDays": 4.3,
-      "additions": 25,
-      "deletions": 1,
-      "totalLines": 26,
-      "fileCount": 2,
-      "risk": {
-        "riskLevel": "LOW",
-        "recommendation": "FAST_PATH",
-        "totalLinesChanged": 26,
-        "fileCount": 2,
-        "sensitiveCategories": [],
-        "flaggedFiles": [],
-        "reasons": [
-          "Compact diff (26 lines, 2 files) with no sensitive paths touched"
-        ]
-      },
-      "routing": {
-        "reviewers": [
-          "@deliveryhero/log-foundation-sys",
-          "@deliveryhero/dp-serviceops"
-        ],
-        "source": "CODEOWNERS",
-        "rulesMatched": [
-          {
-            "file": "charts/apps/laas-vendor-availability-api/templates/deployment.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops"
-            ]
-          },
-          {
-            "file": "charts/apps/laas-vendor-availability-api/values.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops"
-            ]
-          }
-        ]
-      },
-      "aiReview": null
-    },
-    {
       "number": 16676,
       "title": "NOREF: remove kr2 from kubernetes",
       "author": "ishan123456789",
@@ -3151,153 +3099,52 @@
       "aiReview": null
     },
     {
-      "number": 16674,
-      "title": "LOGDEP-8808: toggle to disable OTel Kafka client metrics in dynamodb-kafka-ingestor (staging + load-tests)",
-      "author": "kyrtsis",
-      "url": "https://github.com/deliveryhero/logistics-kubernetes/pull/16674",
-      "repo": "deliveryhero/logistics-kubernetes",
-      "repoName": "logistics-kubernetes",
-      "draft": true,
-      "createdAt": "2026-12-21T11:47:53Z",
-      "ageDays": 1.4,
-      "additions": 12,
-      "deletions": 0,
-      "totalLines": 12,
-      "fileCount": 4,
-      "risk": {
-        "riskLevel": "LOW",
-        "recommendation": "FAST_PATH",
-        "totalLinesChanged": 12,
-        "fileCount": 4,
-        "sensitiveCategories": [],
-        "flaggedFiles": [],
-        "reasons": [
-          "PR is currently marked as DRAFT",
-          "Compact diff (12 lines, 4 files) with no sensitive paths touched"
-        ]
-      },
-      "routing": {
-        "reviewers": [
-          "@deliveryhero/log-foundation-sys",
-          "@deliveryhero/dp-serviceops"
-        ],
-        "source": "CODEOWNERS",
-        "rulesMatched": [
-          {
-            "file": "chart-values/apps/data-engineering-dynamodb-kafka-ingestor/load-tests/eu/values.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops"
-            ]
-          },
-          {
-            "file": "chart-values/apps/data-engineering-dynamodb-kafka-ingestor/staging/eu/values.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops"
-            ]
-          },
-          {
-            "file": "charts/apps/data-engineering-dynamodb-kafka-ingestor/templates/deployment.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops"
-            ]
-          },
-          {
-            "file": "charts/apps/data-engineering-dynamodb-kafka-ingestor/values.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops"
-            ]
-          }
-        ]
-      },
-      "aiReview": null
-    },
-    {
-      "number": 16665,
-      "title": "NOREF remove cell-based black box probes for rider-experience",
-      "author": "herogen-agent[bot]",
-      "url": "https://github.com/deliveryhero/logistics-kubernetes/pull/16665",
+      "number": 16407,
+      "title": "CHORE remove not used anymore logistics vendor helm charts DPS RTG",
+      "author": "kamildh",
+      "url": "https://github.com/deliveryhero/logistics-kubernetes/pull/16407",
       "repo": "deliveryhero/logistics-kubernetes",
       "repoName": "logistics-kubernetes",
       "draft": false,
-      "createdAt": "2026-12-17T06:21:32Z",
-      "ageDays": 5.6,
+      "createdAt": "2026-11-09T08:04:45Z",
+      "ageDays": 43.6,
       "additions": 0,
-      "deletions": 6,
-      "totalLines": 6,
-      "fileCount": 1,
-      "risk": {
-        "riskLevel": "LOW",
-        "recommendation": "FAST_PATH",
-        "totalLinesChanged": 6,
-        "fileCount": 1,
-        "sensitiveCategories": [],
-        "flaggedFiles": [],
-        "reasons": [
-          "Compact diff (6 lines, 1 files) with no sensitive paths touched"
-        ]
-      },
-      "routing": {
-        "reviewers": [
-          "@deliveryhero/log-foundation-sys",
-          "@deliveryhero/dp-serviceops"
-        ],
-        "source": "CODEOWNERS",
-        "rulesMatched": [
-          {
-            "file": "chart-values/prometheus/riders/production-eu-cluster-0/scrape_config.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops"
-            ]
-          }
-        ]
-      },
-      "aiReview": null
-    },
-    {
-      "number": 16616,
-      "title": "Disable access logs on customer-routing-envoy",
-      "author": "adamgatnar-dh",
-      "url": "https://github.com/deliveryhero/logistics-kubernetes/pull/16616",
-      "repo": "deliveryhero/logistics-kubernetes",
-      "repoName": "logistics-kubernetes",
-      "draft": true,
-      "createdAt": "2026-12-08T15:58:10Z",
-      "ageDays": 14.2,
-      "additions": 7,
-      "deletions": 0,
-      "totalLines": 7,
-      "fileCount": 2,
+      "deletions": 597,
+      "totalLines": 597,
+      "fileCount": 30,
       "risk": {
         "riskLevel": "HIGH",
         "recommendation": "ESCALATE_HUMAN",
-        "totalLinesChanged": 7,
-        "fileCount": 2,
+        "totalLinesChanged": 597,
+        "fileCount": 30,
         "sensitiveCategories": [
-          "Public API & Gateway"
+          "Security & Auth"
         ],
         "flaggedFiles": [
           {
-            "file": "charts/apps/logistics-customer-routing-ingress/templates/_helpers.tpl",
-            "category": "Public API & Gateway"
+            "file": "chart-values/apps/dynamic-printing-service/ldt01/eu01/none/secrets.yaml",
+            "category": "Security & Auth"
           },
           {
-            "file": "charts/apps/logistics-customer-routing-ingress/values.yaml",
-            "category": "Public API & Gateway"
+            "file": "chart-values/apps/dynamic-printing-service/ldt04/eu01/none/secrets.yaml",
+            "category": "Security & Auth"
+          },
+          {
+            "file": "chart-values/apps/dynamic-printing-service/prd01/as01/none/secrets.yaml",
+            "category": "Security & Auth"
+          },
+          {
+            "file": "chart-values/apps/dynamic-printing-service/prd01/eu01/none/secrets.yaml",
+            "category": "Security & Auth"
+          },
+          {
+            "file": "chart-values/apps/dynamic-printing-service/prd01/eu01/se/secrets.yaml",
+            "category": "Security & Auth"
           }
         ],
         "reasons": [
-          "Touches sensitive path(s): Public API & Gateway",
-          "PR is currently marked as DRAFT"
+          "Touches sensitive path(s): Security & Auth",
+          "Diff exceeds standard threshold: 597 lines changed across 30 files"
         ]
       },
       "routing": {
@@ -3308,7 +3155,7 @@
         "source": "CODEOWNERS",
         "rulesMatched": [
           {
-            "file": "charts/apps/logistics-customer-routing-ingress/templates/_helpers.tpl",
+            "file": "chart-values/apps/dynamic-printing-service/ldt01/eu01/none/secrets.yaml",
             "pattern": "*",
             "owners": [
               "@deliveryhero/log-foundation-sys",
@@ -3316,7 +3163,31 @@
             ]
           },
           {
-            "file": "charts/apps/logistics-customer-routing-ingress/values.yaml",
+            "file": "chart-values/apps/dynamic-printing-service/ldt01/eu01/none/values.yaml.gotmpl",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops"
+            ]
+          },
+          {
+            "file": "chart-values/apps/dynamic-printing-service/ldt04/eu01/none/secrets.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops"
+            ]
+          },
+          {
+            "file": "chart-values/apps/dynamic-printing-service/ldt04/eu01/none/values.yaml.gotmpl",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops"
+            ]
+          },
+          {
+            "file": "chart-values/apps/dynamic-printing-service/prd01/as01/none/secrets.yaml",
             "pattern": "*",
             "owners": [
               "@deliveryhero/log-foundation-sys",
@@ -3328,34 +3199,243 @@
       "aiReview": null
     },
     {
-      "number": 5653,
-      "title": "RAVL-5776: alert on payments-on-map control areas without an infra signal",
-      "author": "ashwineaso",
-      "url": "https://github.com/deliveryhero/logistics-alerts/pull/5653",
-      "repo": "deliveryhero/logistics-alerts",
-      "repoName": "logistics-alerts",
+      "number": 16408,
+      "title": "CHORE remove DPS RTG load tests from old cluster",
+      "author": "kamildh",
+      "url": "https://github.com/deliveryhero/logistics-kubernetes/pull/16408",
+      "repo": "deliveryhero/logistics-kubernetes",
+      "repoName": "logistics-kubernetes",
       "draft": false,
-      "createdAt": "2026-12-22T17:50:51Z",
-      "ageDays": 0.2,
-      "additions": 488,
+      "createdAt": "2026-11-09T09:39:09Z",
+      "ageDays": 43.5,
+      "additions": 0,
+      "deletions": 646,
+      "totalLines": 646,
+      "fileCount": 30,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 646,
+        "fileCount": 30,
+        "sensitiveCategories": [
+          "Security & Auth",
+          "Infrastructure & CI"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "chart-values/locust/dps-only-bitmap/secrets.yaml",
+            "category": "Security & Auth"
+          },
+          {
+            "file": "chart-values/locust/dps-surge/secrets.yaml",
+            "category": "Security & Auth"
+          },
+          {
+            "file": "chart-values/locust/dps-with-pdf/secrets.yaml",
+            "category": "Security & Auth"
+          },
+          {
+            "file": "chart-values/locust/rtg-surge/secrets.yaml",
+            "category": "Security & Auth"
+          },
+          {
+            "file": "charts/locust-config/dps-only-bitmap/.helmignore",
+            "category": "Infrastructure & CI"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Security & Auth, Infrastructure & CI",
+          "Diff exceeds standard threshold: 646 lines changed across 30 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-foundation-sys",
+          "@deliveryhero/dp-serviceops"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "chart-values/locust/dps-only-bitmap/secrets.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops"
+            ]
+          },
+          {
+            "file": "chart-values/locust/dps-only-bitmap/values.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops"
+            ]
+          },
+          {
+            "file": "chart-values/locust/dps-surge/secrets.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops"
+            ]
+          },
+          {
+            "file": "chart-values/locust/dps-surge/values.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops"
+            ]
+          },
+          {
+            "file": "chart-values/locust/dps-with-pdf/secrets.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 16180,
+      "title": "LOGDPW-2810 dynamic-pricing-api: slow start flags and warm-up opt-in for load-tests",
+      "author": "mohsen-jahanshahi",
+      "url": "https://github.com/deliveryhero/logistics-kubernetes/pull/16180",
+      "repo": "deliveryhero/logistics-kubernetes",
+      "repoName": "logistics-kubernetes",
+      "draft": false,
+      "createdAt": "2026-10-08T09:21:55Z",
+      "ageDays": 75.5,
+      "additions": 117,
       "deletions": 10,
-      "totalLines": 498,
+      "totalLines": 127,
+      "fileCount": 9,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 127,
+        "fileCount": 9,
+        "sensitiveCategories": [
+          "Core Pricing & Fees",
+          "Infrastructure & CI"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "chart-values/apps/dynamic-pricing-api/load-tests/eu-west-1/ec/values.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "chart-values/apps/dynamic-pricing-api/load-tests/values.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "chart-values/apps/dynamic-pricing-api/production/ap-southeast-1/pk-tc/values.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "chart-values/apps/dynamic-pricing-api/production/us-east-1/ec/values.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "chart-values/apps/dynamic-pricing-api/staging/values.yaml",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees, Infrastructure & CI"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-foundation-sys",
+          "@deliveryhero/dp-serviceops"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "chart-values/apps/dynamic-pricing-api/load-tests/eu-west-1/ec/values.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops"
+            ]
+          },
+          {
+            "file": "chart-values/apps/dynamic-pricing-api/load-tests/values.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops"
+            ]
+          },
+          {
+            "file": "chart-values/apps/dynamic-pricing-api/production/ap-southeast-1/pk-tc/values.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops"
+            ]
+          },
+          {
+            "file": "chart-values/apps/dynamic-pricing-api/production/us-east-1/ec/values.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops"
+            ]
+          },
+          {
+            "file": "chart-values/apps/dynamic-pricing-api/staging/values.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 15871,
+      "title": "NOREF increasing mem_buf_limit to avoid FluentBit append failing",
+      "author": "shakhan-dh",
+      "url": "https://github.com/deliveryhero/logistics-kubernetes/pull/15871",
+      "repo": "deliveryhero/logistics-kubernetes",
+      "repoName": "logistics-kubernetes",
+      "draft": false,
+      "createdAt": "2026-08-26T09:56:35Z",
+      "ageDays": 118.5,
+      "additions": 8,
+      "deletions": 4,
+      "totalLines": 12,
       "fileCount": 4,
       "risk": {
         "riskLevel": "HIGH",
         "recommendation": "ESCALATE_HUMAN",
-        "totalLinesChanged": 498,
+        "totalLinesChanged": 12,
         "fileCount": 4,
         "sensitiveCategories": [
           "Core Pricing & Fees"
         ],
         "flaggedFiles": [
           {
-            "file": "prometheus/logistics-rider-availability/payments_on_map_infra_signal_alerts.yaml",
+            "file": "chart-values/apps/dynamic-pricing-api/production/eu-west-1/it-tc/values.yaml",
             "category": "Core Pricing & Fees"
           },
           {
-            "file": "prometheus/logistics-rider-availability/tests/payments_on_map_infra_signal_alerts.yaml",
+            "file": "chart-values/apps/dynamic-pricing-api/production/eu-west-1/it/values.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "chart-values/apps/dynamic-pricing-api/production/eu-west-1/pt-tc/values.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "chart-values/apps/dynamic-pricing-api/production/eu-west-1/pt/values.yaml",
             "category": "Core Pricing & Fees"
           }
         ],
@@ -3366,249 +3446,40 @@
       "routing": {
         "reviewers": [
           "@deliveryhero/log-foundation-sys",
-          "@deliveryhero/dp-serviceops",
-          "@deliveryhero/dh-logistics"
+          "@deliveryhero/dp-serviceops"
         ],
         "source": "CODEOWNERS",
         "rulesMatched": [
           {
-            "file": "prometheus/logistics-rider-availability/downstream_http_alerts.yaml",
+            "file": "chart-values/apps/dynamic-pricing-api/production/eu-west-1/it-tc/values.yaml",
             "pattern": "*",
             "owners": [
               "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops",
-              "@deliveryhero/dh-logistics"
+              "@deliveryhero/dp-serviceops"
             ]
           },
           {
-            "file": "prometheus/logistics-rider-availability/payments_on_map_infra_signal_alerts.yaml",
+            "file": "chart-values/apps/dynamic-pricing-api/production/eu-west-1/it/values.yaml",
             "pattern": "*",
             "owners": [
               "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops",
-              "@deliveryhero/dh-logistics"
+              "@deliveryhero/dp-serviceops"
             ]
           },
           {
-            "file": "prometheus/logistics-rider-availability/tests/downstream_http_alerts.yaml",
+            "file": "chart-values/apps/dynamic-pricing-api/production/eu-west-1/pt-tc/values.yaml",
             "pattern": "*",
             "owners": [
               "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops",
-              "@deliveryhero/dh-logistics"
+              "@deliveryhero/dp-serviceops"
             ]
           },
           {
-            "file": "prometheus/logistics-rider-availability/tests/payments_on_map_infra_signal_alerts.yaml",
+            "file": "chart-values/apps/dynamic-pricing-api/production/eu-west-1/pt/values.yaml",
             "pattern": "*",
             "owners": [
               "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops",
-              "@deliveryhero/dh-logistics"
-            ]
-          }
-        ]
-      },
-      "aiReview": null
-    },
-    {
-      "number": 5592,
-      "title": "ROPD-8682: alerts for AI image analysis in delivery-flow-api",
-      "author": "harshitsaxenainit",
-      "url": "https://github.com/deliveryhero/logistics-alerts/pull/5592",
-      "repo": "deliveryhero/logistics-alerts",
-      "repoName": "logistics-alerts",
-      "draft": true,
-      "createdAt": "2026-12-09T15:31:37Z",
-      "ageDays": 13.3,
-      "additions": 964,
-      "deletions": 0,
-      "totalLines": 964,
-      "fileCount": 4,
-      "risk": {
-        "riskLevel": "HIGH",
-        "recommendation": "ESCALATE_HUMAN",
-        "totalLinesChanged": 964,
-        "fileCount": 4,
-        "sensitiveCategories": [],
-        "flaggedFiles": [],
-        "reasons": [
-          "Diff exceeds standard threshold: 964 lines changed across 4 files",
-          "PR is currently marked as DRAFT"
-        ]
-      },
-      "routing": {
-        "reviewers": [
-          "@deliveryhero/log-foundation-sys",
-          "@deliveryhero/dp-serviceops",
-          "@deliveryhero/dh-logistics"
-        ],
-        "source": "CODEOWNERS",
-        "rulesMatched": [
-          {
-            "file": "prometheus/logistics-rider-pickup-and-dropoff/image_analysis.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops",
-              "@deliveryhero/dh-logistics"
-            ]
-          },
-          {
-            "file": "prometheus/logistics-rider-pickup-and-dropoff/image_analysis_staging.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops",
-              "@deliveryhero/dh-logistics"
-            ]
-          },
-          {
-            "file": "prometheus/logistics-rider-pickup-and-dropoff/tests/image_analysis.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops",
-              "@deliveryhero/dh-logistics"
-            ]
-          },
-          {
-            "file": "prometheus/logistics-rider-pickup-and-dropoff/tests/image_analysis_staging.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops",
-              "@deliveryhero/dh-logistics"
-            ]
-          }
-        ]
-      },
-      "aiReview": null
-    },
-    {
-      "number": 5652,
-      "title": "LOGOP: logistics-order-processing: fix dh_country on KubernetesHpaMaxedOut",
-      "author": "herogen-agent[bot]",
-      "url": "https://github.com/deliveryhero/logistics-alerts/pull/5652",
-      "repo": "deliveryhero/logistics-alerts",
-      "repoName": "logistics-alerts",
-      "draft": false,
-      "createdAt": "2026-12-22T15:54:26Z",
-      "ageDays": 0.2,
-      "additions": 91,
-      "deletions": 29,
-      "totalLines": 120,
-      "fileCount": 4,
-      "risk": {
-        "riskLevel": "HIGH",
-        "recommendation": "ESCALATE_HUMAN",
-        "totalLinesChanged": 120,
-        "fileCount": 4,
-        "sensitiveCategories": [
-          "Infrastructure & CI"
-        ],
-        "flaggedFiles": [
-          {
-            "file": "prometheus/logistics-order-processing/k8s.yaml",
-            "category": "Infrastructure & CI"
-          },
-          {
-            "file": "prometheus/logistics-order-processing/tests/k8s.yaml",
-            "category": "Infrastructure & CI"
-          }
-        ],
-        "reasons": [
-          "Touches sensitive path(s): Infrastructure & CI"
-        ]
-      },
-      "routing": {
-        "reviewers": [
-          "@deliveryhero/log-foundation-sys",
-          "@deliveryhero/dp-serviceops",
-          "@deliveryhero/dh-logistics"
-        ],
-        "source": "CODEOWNERS",
-        "rulesMatched": [
-          {
-            "file": "prometheus/logistics-order-processing/hurrier.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops",
-              "@deliveryhero/dh-logistics"
-            ]
-          },
-          {
-            "file": "prometheus/logistics-order-processing/k8s.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops",
-              "@deliveryhero/dh-logistics"
-            ]
-          },
-          {
-            "file": "prometheus/logistics-order-processing/tests/k8s.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops",
-              "@deliveryhero/dh-logistics"
-            ]
-          },
-          {
-            "file": "prometheus/logistics-order-processing/tests/sidekiq.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops",
-              "@deliveryhero/dh-logistics"
-            ]
-          }
-        ]
-      },
-      "aiReview": null
-    },
-    {
-      "number": 5651,
-      "title": "RTOA-7608: Remove Dispatch Push Notification Missing Accept Screen alert",
-      "author": "keigo-dh",
-      "url": "https://github.com/deliveryhero/logistics-alerts/pull/5651",
-      "repo": "deliveryhero/logistics-alerts",
-      "repoName": "logistics-alerts",
-      "draft": false,
-      "createdAt": "2026-12-22T13:49:13Z",
-      "ageDays": 0.3,
-      "additions": 0,
-      "deletions": 41,
-      "totalLines": 41,
-      "fileCount": 1,
-      "risk": {
-        "riskLevel": "LOW",
-        "recommendation": "FAST_PATH",
-        "totalLinesChanged": 41,
-        "fileCount": 1,
-        "sensitiveCategories": [],
-        "flaggedFiles": [],
-        "reasons": [
-          "Compact diff (41 lines, 1 files) with no sensitive paths touched"
-        ]
-      },
-      "routing": {
-        "reviewers": [
-          "@deliveryhero/log-foundation-sys",
-          "@deliveryhero/dp-serviceops",
-          "@deliveryhero/dh-logistics"
-        ],
-        "source": "CODEOWNERS",
-        "rulesMatched": [
-          {
-            "file": "prometheus/logistics-rider-delivery-acceptance/push_notification_dispatch_screen.yaml",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/log-foundation-sys",
-              "@deliveryhero/dp-serviceops",
-              "@deliveryhero/dh-logistics"
+              "@deliveryhero/dp-serviceops"
             ]
           }
         ]
@@ -3704,6 +3575,297 @@
               "@deliveryhero/log-foundation-sys",
               "@deliveryhero/dp-serviceops",
               "@deliveryhero/dh-logistics"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 5395,
+      "title": "LOGDPO-1975: add recording rules allowing for more accurate and fast …",
+      "author": "awilkester",
+      "url": "https://github.com/deliveryhero/logistics-alerts/pull/5395",
+      "repo": "deliveryhero/logistics-alerts",
+      "repoName": "logistics-alerts",
+      "draft": true,
+      "createdAt": "2026-10-24T16:07:57Z",
+      "ageDays": 59.2,
+      "additions": 240,
+      "deletions": 0,
+      "totalLines": 240,
+      "fileCount": 2,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 240,
+        "fileCount": 2,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/order-loss-recording-rules.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/tests/order-loss-recording-rules_test.yaml",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "PR is currently marked as DRAFT"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-foundation-sys",
+          "@deliveryhero/dp-serviceops",
+          "@deliveryhero/dh-logistics"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/order-loss-recording-rules.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
+            ]
+          },
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/tests/order-loss-recording-rules_test.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 5396,
+      "title": "LOGDPO-1975: add episode bounding to remove need for poisson drift va…",
+      "author": "awilkester",
+      "url": "https://github.com/deliveryhero/logistics-alerts/pull/5396",
+      "repo": "deliveryhero/logistics-alerts",
+      "repoName": "logistics-alerts",
+      "draft": true,
+      "createdAt": "2026-10-24T17:53:18Z",
+      "ageDays": 59.2,
+      "additions": 293,
+      "deletions": 36,
+      "totalLines": 329,
+      "fileCount": 3,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 329,
+        "fileCount": 3,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/order-loss-recording-rules.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/tests/order-loss-episode-latching_test.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/tests/order-loss-recording-rules_test.yaml",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "PR is currently marked as DRAFT"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-foundation-sys",
+          "@deliveryhero/dp-serviceops",
+          "@deliveryhero/dh-logistics"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/order-loss-recording-rules.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
+            ]
+          },
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/tests/order-loss-episode-latching_test.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
+            ]
+          },
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/tests/order-loss-recording-rules_test.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 5279,
+      "title": "Fix labels/annotations for CPL",
+      "author": "raykov",
+      "url": "https://github.com/deliveryhero/logistics-alerts/pull/5279",
+      "repo": "deliveryhero/logistics-alerts",
+      "repoName": "logistics-alerts",
+      "draft": false,
+      "createdAt": "2026-10-02T07:31:53Z",
+      "ageDays": 81.6,
+      "additions": 417,
+      "deletions": 117,
+      "totalLines": 534,
+      "fileCount": 30,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 534,
+        "fileCount": 30,
+        "sensitiveCategories": [
+          "Core Pricing & Fees",
+          "Public API & Gateway"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "logging-alerts/dynamic-pricing-api.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "logging-alerts/dynamic-pricing-workspace.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "prometheus/customer-logistics-as-a-service/envoy.yaml",
+            "category": "Public API & Gateway"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees, Public API & Gateway",
+          "Diff exceeds standard threshold: 534 lines changed across 30 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-customer-delivery-areas",
+          "@deliveryhero/log-customer-logistics-as-a-service",
+          "@deliveryhero/log-customer-pricing",
+          "@deliveryhero/ww-fleet-saturation",
+          "@deliveryhero/log-customer-tes",
+          "@deliveryhero/log-customer-otx",
+          "@deliveryhero/log-foundation-sys",
+          "@deliveryhero/dp-serviceops",
+          "@deliveryhero/dh-logistics"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "logging-alerts/delay-service.yaml",
+            "pattern": "logging-alerts/delay-service.yaml",
+            "owners": [
+              "@deliveryhero/log-customer-delivery-areas"
+            ]
+          },
+          {
+            "file": "logging-alerts/delivery-areas.yaml",
+            "pattern": "logging-alerts/delivery-areas.yaml",
+            "owners": [
+              "@deliveryhero/log-customer-delivery-areas"
+            ]
+          },
+          {
+            "file": "logging-alerts/demand-manager.yaml",
+            "pattern": "logging-alerts/demand-manager.yaml",
+            "owners": [
+              "@deliveryhero/log-customer-logistics-as-a-service"
+            ]
+          },
+          {
+            "file": "logging-alerts/dynamic-pricing-api.yaml",
+            "pattern": "logging-alerts/dynamic-pricing-api.yaml",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "logging-alerts/dynamic-pricing-workspace.yaml",
+            "pattern": "logging-alerts/dynamic-pricing-workspace.yaml",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 5076,
+      "title": "DPS - Remove low-signal log-error alerts for dynamic-pricing-api",
+      "author": "jhayk",
+      "url": "https://github.com/deliveryhero/logistics-alerts/pull/5076",
+      "repo": "deliveryhero/logistics-alerts",
+      "repoName": "logistics-alerts",
+      "draft": false,
+      "createdAt": "2026-07-31T14:29:13Z",
+      "ageDays": 144.3,
+      "additions": 0,
+      "deletions": 32,
+      "totalLines": 32,
+      "fileCount": 1,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 32,
+        "fileCount": 1,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "logging-alerts/dynamic-pricing-api.yaml",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-customer-pricing"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "logging-alerts/dynamic-pricing-api.yaml",
+            "pattern": "logging-alerts/dynamic-pricing-api.yaml",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
             ]
           }
         ]
