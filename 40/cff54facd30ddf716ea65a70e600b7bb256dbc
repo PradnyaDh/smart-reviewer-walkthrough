@@ -1,0 +1,31 @@
+README.md
+  s_024776434b4138::t_271160e8b475ce 105,107,109,111-117
+.claude/pr-rules/optimization.md
+  s_024776434b4138::t_c04c86fd8c26b9 1-20
+.claude/pr-rules/proxy-capping.md
+  s_024776434b4138::t_2109e738373c40 1-17
+.claude/pr-rules/infra.md
+  s_024776434b4138::t_a068141ba9ce4e 1-20
+.claude/pr-rules/analytics.md
+  s_024776434b4138::t_d05d3dee64537c 1-17
+src/context.mjs
+  s_024776434b4138::t_e7c2ac2a3310eb 133,146-170,172,174
+src/rules/domain-knowledge.json
+  s_024776434b4138::t_c7c14b82e26dd4 407-514
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "40cff54facd30ddf716ea65a70e600b7bb256dbc",
+  "prompts": {},
+  "sessions": {
+    "s_024776434b4138": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "d7268d05-966e-472a-9645-4c43365e8cf0",
+        "model": "gemini-3.5-flash"
+      },
+      "human_author": "Pradnya Tukaram Shelar <pradnya.shelar@deliveryhero.com>"
+    }
+  }
+}
