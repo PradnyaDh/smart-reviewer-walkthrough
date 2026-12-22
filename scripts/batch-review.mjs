@@ -18,6 +18,20 @@ import { generateAndMaybePost } from "../src/run.mjs";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+export const DEFAULT_PRICING_REPOS = [
+  "deliveryhero/logistics-dynamic-pricing",
+  "deliveryhero/logistics-dynamic-pricing-api",
+  "deliveryhero/logistics-dynamic-pricing-dashboard",
+  "deliveryhero/logistics-dynamic-pricing-vp-proxy",
+  "deliveryhero/logistics-dynamic-pricing-benefit-capping",
+  "deliveryhero/logistics-dynamic-pricing-optimization",
+  "deliveryhero/logistics-dynamic-pricing-optimization-dashboard",
+  "deliveryhero/logistics-dynamic-pricing-analytics",
+  "deliveryhero/central-dynamic-pricing-model",
+  "deliveryhero/logistics-kubernetes",
+  "deliveryhero/logistics-alerts",
+];
+
 function parseArgs(argv) {
   const args = {
     state: "open",
@@ -29,6 +43,7 @@ function parseArgs(argv) {
     model: process.env.TEST_MODEL || "gemini-3-5-flash",
     postIssue: null,
     issueNumber: null,
+    allPricing: false,
   };
   const positional = [];
   for (let i = 0; i < argv.length; i++) {
@@ -42,6 +57,7 @@ function parseArgs(argv) {
     else if (a === "--model") args.model = argv[++i];
     else if (a === "--post-issue") args.postIssue = argv[++i];
     else if (a === "--issue-number") args.issueNumber = parseInt(argv[++i], 10);
+    else if (a === "--all-pricing" || a === "--pricing-all") args.allPricing = true;
     else if (a === "--help" || a === "-h") args.help = true;
     else positional.push(a);
   }
@@ -49,11 +65,25 @@ function parseArgs(argv) {
 }
 
 function printUsage() {
-  console.error(`Usage: node scripts/batch-review.mjs <owner/repo> [options]
+  console.error(`Usage: node scripts/batch-review.mjs [owner/repo...] [options]
+
+If no repository is passed, defaults to all 11 core Pricing repositories:
+  - logistics-dynamic-pricing (Admin, Jobs, Workspace)
+  - logistics-dynamic-pricing-api (Runtime & Fallback)
+  - logistics-dynamic-pricing-dashboard (Frontend UI)
+  - logistics-dynamic-pricing-vp-proxy (Vendor Portal proxy)
+  - logistics-dynamic-pricing-benefit-capping (Benefit capping)
+  - logistics-dynamic-pricing-optimization (Solver engine)
+  - logistics-dynamic-pricing-optimization-dashboard (Optimization UI)
+  - logistics-dynamic-pricing-analytics (Kafka BQ pipelines)
+  - central-dynamic-pricing-model (ML models & MAB)
+  - logistics-kubernetes (EKS Helm manifests)
+  - logistics-alerts (Prometheus & Alertmanager)
 
 Options:
+  --all-pricing             Scan across all active Pricing repositories
   --state <open|closed|all> State of PRs to scan (default: open)
-  --limit <number>          Max number of PRs to scan (default: 10)
+  --limit <number>          Max number of PRs to scan per repo (default: 10)
   --full-ai                 Run full AI analysis swarm on each PR
   --metrics                 Compute PR lifetime & throughput velocity KPIs
   --model <id>              Model to use for AI analysis (default: gemini-3-5-flash)
@@ -66,13 +96,6 @@ Environment:
   GH_TOKEN / GITHUB_TOKEN   Optional. Falls back to \`gh auth token\` if unset.
   ANTHROPIC_API_KEY         Required if --full-ai is used.
   ANTHROPIC_BASE_URL        Optional gateway override.
-
-Examples:
-  # Fast triage of top 10 open PRs with throughput metrics:
-  node scripts/batch-review.mjs deliveryhero/logistics-dynamic-pricing --limit 10 --metrics
-
-  # Launch the interactive Web Dashboard at http://localhost:8787:
-  node scripts/batch-review.mjs deliveryhero/logistics-dynamic-pricing --limit 10 --web
 `);
 }
 
@@ -83,14 +106,16 @@ function getGithubToken() {
 }
 
 async function main() {
-  const { positional, state, limit, fullAi, metrics, web, port, model, postIssue, issueNumber, help } = parseArgs(process.argv.slice(2));
+  const { positional, state, limit, fullAi, metrics, web, port, model, postIssue, issueNumber, allPricing, help } = parseArgs(process.argv.slice(2));
 
-  if (help || positional.length < 1) {
+  if (help) {
     printUsage();
-    process.exit(help ? 0 : 1);
+    process.exit(0);
   }
 
-  const repoTargets = positional
+  const rawTargets = (positional.length === 0 || allPricing) ? DEFAULT_PRICING_REPOS : positional;
+
+  const repoTargets = rawTargets
     .map((p) => p.replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "").trim())
     .filter(Boolean)
     .map((slug) => {

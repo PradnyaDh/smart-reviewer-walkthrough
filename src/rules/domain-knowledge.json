@@ -49,6 +49,70 @@
       "role": "Machine learning inference pipeline predicting travel time, pickup duration, and courier arrival estimates.",
       "techStack": "Python / Go, gRPC, Redis, ML Model Store",
       "dependencies": ["Redis", "gRPC Gateway"]
+    },
+    "logistics-dynamic-pricing-vp-proxy": {
+      "name": "Vendor Portal Pricing Proxy (vp-proxy)",
+      "tier": "Tier 2 Critical Microservice",
+      "squad": "Pricing Mechanisms Squad",
+      "role": "Secure proxy bridging Vendor Portal to DPS for self-serve Minimum Order Values (MOV) and Delivery Fees (DF) with STS sidecar auth.",
+      "techStack": "Kotlin, Undertow, AWS EKS, S3 Fallback, STS Sidecar",
+      "dependencies": ["Vendor Portal", "STS Sidecar", "DPS S3 Buckets", "Envoy Ingress"]
+    },
+    "logistics-dynamic-pricing-benefit-capping": {
+      "name": "Dynamic Pricing Benefit Capping Service",
+      "tier": "Tier 2 Service",
+      "squad": "Subscribers & Offers / Pricing Mechanisms",
+      "role": "Enforces campaign caps, maximum promotional limits, and Pandapro/Talabat Pro subscription fee discount ceilings.",
+      "techStack": "Kotlin, Spring Boot, PostgreSQL, Kafka, FeaturesWithFriends (FwF)",
+      "dependencies": ["Dynamic Pricing API", "Customer Delivery Platform (CDP)"]
+    },
+    "logistics-dynamic-pricing-optimization": {
+      "name": "Dynamic Pricing Optimization Engine",
+      "tier": "Tier 2 Engine",
+      "squad": "Pricing Mechanisms / Algorithmic Pricing",
+      "role": "Standalone mathematical solver engine optimizing real-time fee schedules against conversion rates and fleet rider capacity.",
+      "techStack": "Python / Kotlin, Celery, Redis, PostgreSQL, Drone CI",
+      "dependencies": ["ToD schedules", "Pricing Analytics", "Kafka Bus"]
+    },
+    "logistics-dynamic-pricing-optimization-dashboard": {
+      "name": "Optimization Dashboard (Frontend)",
+      "tier": "Tier 3 Operations UI",
+      "squad": "Algorithmic Pricing Squad",
+      "role": "Specialist web UI for data scientists and operations managers to inspect solver convergence, price sensitivity curves, and live tests.",
+      "techStack": "React, TypeScript, Vite, Plotly",
+      "dependencies": ["Optimization REST APIs"]
+    },
+    "logistics-dynamic-pricing-analytics": {
+      "name": "Dynamic Pricing Analytics & Ingester",
+      "tier": "Tier 3 Pipeline",
+      "squad": "Data Hub & Pricing Analytics",
+      "role": "High-throughput Kafka Streams pipelines joining checkout order logs with pricing business logs and writing directly to Google BigQuery.",
+      "techStack": "Kotlin, Kafka Streams, Google Cloud BigQuery, Prometheus",
+      "dependencies": ["Checkout Order Kafka Topic", "Dynamic Pricing Business Logs"]
+    },
+    "central-dynamic-pricing-model": {
+      "name": "Central Dynamic Pricing ML Model",
+      "tier": "Tier 2 ML Inference",
+      "squad": "Pricing Foundations / Algo",
+      "role": "Houses machine learning neural networks and Multi-Armed Bandit (MAB) parameter training code.",
+      "techStack": "Python, PyTorch / TensorFlow, MLflow, AWS S3",
+      "dependencies": ["BigQuery Training Datasets", "S3 Model Store"]
+    },
+    "logistics-kubernetes": {
+      "name": "Logistics Kubernetes Cluster Manifests",
+      "tier": "Tier 1 Infrastructure",
+      "squad": "Platform Infra / SRE",
+      "role": "GitOps Helm charts, Kube-Prometheus, Strimzi Kafka, and Ingress routing rules for dynamic pricing services on EKS.",
+      "techStack": "Helm, Kubernetes, Spinnaker, YAML, Fluent Bit",
+      "dependencies": ["AWS EKS", "Harbor", "Route53"]
+    },
+    "logistics-alerts": {
+      "name": "Logistics Alerts & Observability",
+      "tier": "Tier 1 Observability",
+      "squad": "Platform SRE / Customer Pricing",
+      "role": "Central repository for Prometheus alert rules, Alertmanager routing, Opsgenie escalations, and Grafana Cloud dashboards.",
+      "techStack": "Prometheus Rules, Grafana Dashboards, Alertmanager, Opsgenie, Jsonnet",
+      "dependencies": ["Prometheus", "Grafana", "Opsgenie"]
     }
   },
   "incidentGuardrails": [
