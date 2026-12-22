@@ -196,30 +196,26 @@
       margin-top: 1px;
     }
 
-    .repo-pill {
-      background: var(--primary-light);
+        .repo-pill {
+      background-color: var(--surface);
       color: var(--primary);
-      border: 1px solid var(--primary-border);
-      padding: 0.35rem 0.85rem;
+      border: 1.5px solid var(--primary);
+      padding: 0.4rem 0.9rem;
       border-radius: 9999px;
-      font-size: 0.8rem;
+      font-size: 0.825rem;
       font-weight: 700;
       font-family: var(--font);
       cursor: pointer;
       outline: none;
-      -webkit-appearance: none;
-      padding-right: 1.75rem;
-      background-image: url('data:image/svg+xml;utf8,<svg fill="%232563eb" height="14" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
-      background-repeat: no-repeat;
-      background-position: right 0.6rem center;
+      box-shadow: var(--shadow-sm);
       transition: all 0.15s ease;
     }
 
-    [data-theme="dark"] .repo-pill {
-      background-image: url('data:image/svg+xml;utf8,<svg fill="%2360a5fa" height="14" viewBox="0 0 24 24" width="14" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+    .repo-pill:hover, .repo-pill:focus {
+      box-shadow: 0 0 0 3px var(--primary-light);
+      border-color: var(--primary-hover);
     }
 
-    
     .repo-pill option {
       background-color: var(--surface);
       color: var(--text);
@@ -228,11 +224,7 @@
       padding: 0.5rem 0.75rem;
     }
 
-    .repo-pill:hover {
-      border-color: var(--primary);
-    }
-
-    .header-actions {
+.header-actions {
       display: flex;
       align-items: center;
       gap: 0.75rem;
@@ -3790,6 +3782,13 @@
     let METRICS_DATA = (typeof EMBEDDED_DATA !== 'undefined' && EMBEDDED_DATA.metrics) ? EMBEDDED_DATA.metrics : null;
 
     async function init() {
+      // 1. Initialize from EMBEDDED_DATA immediately (guaranteed offline / file:// protocol support)
+      if (typeof EMBEDDED_DATA !== 'undefined' && EMBEDDED_DATA.prs && EMBEDDED_DATA.prs.length > 0) {
+        PR_DATA = EMBEDDED_DATA.prs;
+        METRICS_DATA = EMBEDDED_DATA.metrics || null;
+      }
+
+      // 2. Try fetching fresh data.json if served over HTTP
       try {
         const res = await fetch('data.json');
         if (res.ok) {
@@ -3802,94 +3801,7 @@
           }
         }
       } catch (err) {
-        // Successfully fall back to EMBEDDED_DATA when opened via file:// protocol
-        if (typeof EMBEDDED_DATA !== 'undefined') {
-          PR_DATA = EMBEDDED_DATA.prs || [];
-          METRICS_DATA = EMBEDDED_DATA.metrics || null;
-        }
-      }
-        PR_DATA = [
-          {
-            number: 3264,
-            title: "LOGDPO-1707: slack notifications for finished ToD runs",
-            author: "awilkester",
-            url: "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3264",
-            totalLines: 868,
-            fileCount: 22,
-            risk: { riskLevel: "HIGH", recommendation: "ESCALATE_HUMAN", sensitiveCategories: ["Core Pricing & Fees"], reasons: ["Touches sensitive path(s): Core Pricing & Fees", "Diff exceeds standard threshold: 868 lines"] },
-            routing: { reviewers: ["@deliveryhero/dps-workspace", "@deliveryhero/dps-api", "@deliveryhero/dps-optimization"], source: "CODEOWNERS" },
-            aiReview: {
-              summary: "This pull request adds Slack webhook alerts for Time-of-Day pricing optimization runs. It notifies the operations team when batch runs complete or encounter optimization solver errors. Reviewers should ensure that Slack notification rate limits are handled gracefully without blocking optimization jobs.",
-              diagram_mermaid: "flowchart TD\nOptRun[\"ToD Optimization Run\"] --> Eval{\"Completed?\"}\nEval -- \"Yes\" --> SlackWebhook[\"Send Slack Webhook Alert\"]\nEval -- \"Failed\" --> ErrorLog[\"Alert Failure Channel\"]",
-              blocking: [],
-              verified: ["Webhook call is asynchronous and does not block database commits"]
-            }
-          },
-          {
-            number: 3303,
-            title: "LOGDPO-1729: Pass has_subscription order filter to order share optimization Kafka message",
-            author: "Senpeng-Li",
-            url: "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3303",
-            totalLines: 4,
-            fileCount: 3,
-            risk: { riskLevel: "HIGH", recommendation: "ESCALATE_HUMAN", sensitiveCategories: ["Core Pricing & Fees"], reasons: ["Touches sensitive path(s): Core Pricing & Fees", "PR is currently marked as DRAFT"] },
-            routing: { reviewers: ["@deliveryhero/dps-workspace", "@deliveryhero/dps-api"], source: "CODEOWNERS" },
-            aiReview: {
-              summary: "Adds the has_subscription boolean flag to the outgoing Kafka order share payload. Enables downstream optimization models to differentiate between subscription orders and standard orders. Reviewers should check protobuf backwards-compatibility.",
-              diagram_mermaid: "flowchart TD\nOrderReq[\"Order Request\"] --> ExtractFlag[\"Extract has_subscription\"]\nExtractFlag --> KafkaMsg[\"Publish to OrderShare Kafka Topic\"]",
-              blocking: [],
-              verified: ["Protobuf field index preserves backwards compatibility"]
-            }
-          },
-          {
-            number: 3300,
-            title: "LOGDPW-2780 Update releaseProcess.md",
-            author: "HyunsangHan",
-            url: "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3300",
-            totalLines: 176,
-            fileCount: 2,
-            risk: { riskLevel: "MEDIUM", recommendation: "STANDARD_REVIEW", sensitiveCategories: [], reasons: ["Medium diff size: 176 lines across 2 files"] },
-            routing: { reviewers: ["@deliveryhero/dps-workspace"], source: "CODEOWNERS" },
-            aiReview: {
-              summary: "Updates the team release process documentation with new Spinnaker deployment step guides. Clarifies release sign-off checklist and on-call verification steps. Non-code documentation update.",
-              diagram_mermaid: "",
-              blocking: [],
-              verified: ["Markdown formatting and links verified"]
-            }
-          },
-          {
-            number: 3269,
-            title: "refactor: evaluate VendorPortalIntegration flag once per run, not per vendor group",
-            author: "leilaplanisi-dh",
-            url: "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3269",
-            totalLines: 106,
-            fileCount: 5,
-            risk: { riskLevel: "HIGH", recommendation: "ESCALATE_HUMAN", sensitiveCategories: ["Core Pricing & Fees"], reasons: ["Touches sensitive path(s): Core Pricing & Fees"] },
-            routing: { reviewers: ["@deliveryhero/dps-workspace", "@deliveryhero/dps-api"], source: "CODEOWNERS" },
-            aiReview: {
-              summary: "Optimizes FwF feature flag evaluations by caching the VendorPortalIntegration flag for the entire run. Eliminates repeated network calls to Features-with-Friends across thousands of vendor groups. Reviewers should confirm flag value cannot drift mid-execution.",
-              diagram_mermaid: "flowchart TD\nBatchStart[\"Batch Start\"] --> FetchFlag[\"Fetch VendorPortal Flag once\"]\nFetchFlag --> LoopVendors[\"Process Vendor Groups in Loop\"]\nLoopVendors --> Terminate[\"Done\"]",
-              blocking: [],
-              verified: ["Thread-safe local variable caching"]
-            }
-          },
-          {
-            number: 3265,
-            title: "LOGDPA-2020 : Fix Audit Log Discrepancy on DB Rollback",
-            author: "dahyeong-dh",
-            url: "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3265",
-            totalLines: 329,
-            fileCount: 6,
-            risk: { riskLevel: "HIGH", recommendation: "ESCALATE_HUMAN", sensitiveCategories: ["Core Pricing & Fees"], reasons: ["Touches sensitive path(s): Core Pricing & Fees"] },
-            routing: { reviewers: ["@deliveryhero/dps-workspace", "@deliveryhero/dps-api"], source: "CODEOWNERS" },
-            aiReview: {
-              summary: "Ensures pricing audit logs are not erroneously committed to the database if the main transaction rolls back. Fixes discrepancy where orders that failed checkout still showed simulated pricing records in analytics. Critical database integrity fix.",
-              diagram_mermaid: "flowchart TD\nTx[\"DB Transaction\"] --> TryCommit{\"Commit Success?\"}\nTryCommit -- \"Yes\" --> LogAudit[\"Write to Audit Log\"]\nTryCommit -- \"No\" --> RollbackAll[\"Rollback Both Tables\"]",
-              blocking: [],
-              verified: ["Transactional boundary spans audit log writes"]
-            }
-          }
-        ];
+        // file:// protocol or offline — EMBEDDED_DATA already active
       }
 
       // Populate repo filter dropdown
