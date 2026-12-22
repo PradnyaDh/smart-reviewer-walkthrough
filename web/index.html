@@ -811,7 +811,10 @@
         <div class="brand-subtitle">Engineering Leadership & Sprint PR Triage Command Center</div>
       </div>
       <select class="repo-pill" id="repoFilter" onchange="renderDashboard()">
-        <option value="all">All Pricing Repositories</option>
+        <option value="all">🌐 All Repositories</option>
+      </select>
+      <select class="repo-pill" id="jiraFilter" onchange="renderDashboard()">
+        <option value="all">🎫 All Jira Tickets</option>
       </select>
     </div>
     
@@ -3943,6 +3946,11 @@
     let PR_DATA = (typeof EMBEDDED_DATA !== 'undefined' && EMBEDDED_DATA.prs) ? EMBEDDED_DATA.prs : [];
     let METRICS_DATA = (typeof EMBEDDED_DATA !== 'undefined' && EMBEDDED_DATA.metrics) ? EMBEDDED_DATA.metrics : null;
 
+    function extractJiraKey(title) {
+      const match = (title || '').match(/\b(LOGDPA|LOGDPO|LOGDPW|LOGP|LOGSUP|PRICING|LOGDP|APDS|APDD)[- ]?(\d+)\b/i);
+      return match ? (match[1].toUpperCase() + '-' + match[2]) : null;
+    }
+
     async function init() {
       // 1. Initialize from EMBEDDED_DATA immediately (guaranteed offline / file:// protocol support)
       if (typeof EMBEDDED_DATA !== 'undefined' && EMBEDDED_DATA.prs && EMBEDDED_DATA.prs.length > 0) {
@@ -3971,7 +3979,7 @@
       if (repoFilter) {
         const uniqueRepos = [...new Set(PR_DATA.map(p => p.repo || p.repoName).filter(Boolean))];
         if (uniqueRepos.length > 1) {
-          repoFilter.innerHTML = `<option value="all">🌐 All Pricing Repositories (${PR_DATA.length} PRs)</option>` +
+          repoFilter.innerHTML = `<option value="all">🌐 All Repositories (${PR_DATA.length} PRs)</option>` +
             uniqueRepos.map(r => {
               const name = r.includes('/') ? r.split('/')[1] : r;
               const count = PR_DATA.filter(p => (p.repo === r || p.repoName === r)).length;
@@ -3984,16 +3992,45 @@
         }
       }
 
+      // Populate Jira filter dropdown
+      const jiraFilter = document.getElementById('jiraFilter');
+      if (jiraFilter) {
+        const jiraKeysMap = {};
+        PR_DATA.forEach(p => {
+          const key = extractJiraKey(p.title) || 'NOREF';
+          jiraKeysMap[key] = (jiraKeysMap[key] || 0) + 1;
+        });
+
+        const sortedKeys = Object.keys(jiraKeysMap).sort((a, b) => {
+          if (a === 'NOREF') return 1;
+          if (b === 'NOREF') return -1;
+          return a.localeCompare(b);
+        });
+
+        let opts = `<option value="all">🎫 All Jira Tickets (${PR_DATA.length})</option>`;
+        sortedKeys.forEach(k => {
+          const label = k === 'NOREF' ? 'Non-Jira / Chores' : k;
+          opts += `<option value="${k}">${label} (${jiraKeysMap[k]})</option>`;
+        });
+        jiraFilter.innerHTML = opts;
+      }
+
       renderDashboard();
     }
 
     function renderDashboard() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
       const repoSel = document.getElementById('repoFilter') ? document.getElementById('repoFilter').value : 'all';
+      const jiraSel = document.getElementById('jiraFilter') ? document.getElementById('jiraFilter').value : 'all';
 
       const filtered = PR_DATA.filter(p => {
         const matchesRepo = (repoSel === 'all') || (p.repo === repoSel) || (p.repoName === repoSel);
         if (!matchesRepo) return false;
+
+        const prJira = extractJiraKey(p.title) || 'NOREF';
+        const matchesJira = (jiraSel === 'all') || (prJira === jiraSel);
+        if (!matchesJira) return false;
+
         return p.title.toLowerCase().includes(q) ||
                p.author.toLowerCase().includes(q) ||
                String(p.number).includes(q) ||
@@ -4062,6 +4099,7 @@
         <div class="card-top">
           <div class="pr-num-badge">
             <span class="pr-repo-tag">${escapeHtml(repoDisplay)}</span>
+            ${extractJiraKey(pr.title) ? `<span class="tag tag-muted" style="color:var(--primary); font-weight:700; border-color:var(--primary-border); background:var(--primary-light); font-family:var(--font-mono); font-size:0.68rem; padding:0.12rem 0.4rem;">🎫 ${extractJiraKey(pr.title)}</span>` : ''}
             <a href="${pr.url}" target="_blank" class="pr-num" onclick="event.stopPropagation()">#${pr.number}</a>
           </div>
           <span class="tag ${tagClass}">${pr.risk.riskLevel}</span>
