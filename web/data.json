@@ -116,7 +116,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "This pull request implements the core metrics engine for Configuration Overview (LOGDPA-2221). It introduces calculation facades and repository aggregations to compute daily order shares, tier shares, average delivery fees, and data freshness metrics across configuration objects. Reviewers should verify that large aggregation queries over daily component tables use index-backed range bounds to prevent query timeouts.",
+        "diagram_mermaid": "flowchart TD\nClient[\"Overview UI / API\"] --> MetricsSvc[\"OverviewMetricsService\"]\nMetricsSvc --> SumsFacade[\"OverviewComponentSumsFacade\"]\nMetricsSvc --> CountsFacade[\"OverviewOrderCountsFacade\"]\nSumsFacade --> CompDailyRepo[(\"OverviewOrderComponentDailyRepository\")]\nCountsFacade --> OrderTotalRepo[(\"OverviewOrderTotalDailyRepository\")]",
+        "blocking": [],
+        "should_fix": [
+          "Ensure BigQuery date partition filters align with local PostgreSQL daily interval queries"
+        ],
+        "nice_to_have": [
+          "Consider caching computed city-level summary ratios during peak daytime traffic"
+        ],
+        "verified": [
+          "Order share calculations clamp ratios safely and guard against divide-by-zero when order counts are 0",
+          "Repository queries enforce explicit daily window intervals to bound database memory consumption",
+          "All currency and ratio arithmetic uses BigDecimal or typed arithmetic helpers"
+        ],
+        "repo_context": {
+          "architectural_role": "Core Pricing Backend & Admin (Tier 2 Relational Ingestion & Aggregation)",
+          "em_strategic_lens": "Part of the marquee Q4 Configuration Overview initiative, unblocking real-time commercial rule visibility for operations."
+        }
+      }
     },
     {
       "number": 3404,
@@ -222,7 +241,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Implements the Components and Sources aggregation service and REST endpoints for Configuration Overview (LOGDPA-2223). It aggregates and deduplicates pricing components across active ASA schemes and country fallbacks while zero-filling metrics for inactive components. Reviewers should note that CampaignLegacy and Experiment sources are logged as unsupported rather than failing client requests.",
+        "diagram_mermaid": "flowchart TD\nReq[\"GET /cities/{id}/components\"] --> Ctrl[\"OverviewCityComponentsController\"]\nCtrl --> Svc[\"OverviewCityComponentsService\"]\nSvc --> AsaAdapter[\"AsaSchemeComponents\"]\nSvc --> FallbackAdapter[\"CountryFallbackSchemeComponents\"]\nAsaAdapter --> MetricsCore[\"2221 Metrics Core (Order Shares & Avg Fee)\"]",
+        "blocking": [],
+        "should_fix": [
+          "Follow up on stacked PR rebase once #3414 and #3415 merge into the main branch"
+        ],
+        "nice_to_have": [
+          "Add integration tests covering real scheme adapter database lookups once shared plumbing lands"
+        ],
+        "verified": [
+          "Unknown city IDs and disabled feature flag conditions return explicit 404 responses",
+          "Dedupes multi-source components correctly while preserving zero-filled fallback state for zero-order configurations",
+          "Country fallback references handle un-ordered city edges without throwing NullPointerExceptions"
+        ],
+        "repo_context": {
+          "architectural_role": "Core Pricing Backend & Admin (REST API & Component Scheme Resolution)",
+          "em_strategic_lens": "Completes the B.3/B.4 milestone of Configuration Overview, enabling frontend component inspection."
+        }
+      }
     },
     {
       "number": 3395,
@@ -420,7 +458,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Introduces the BigQuery result ingestion pipeline and PostgreSQL storage store for Configuration Overview (LOGDPA-2226). It parses daily BigQuery query result sets, maps external type identifiers, and executes batched writes into local relational overview tables. Reviewers should check batch size limits on multi-entity insertions to prevent PostgreSQL connection timeouts.",
+        "diagram_mermaid": "flowchart TD\nCronTask[\"ConfigOverviewLoaderTask\"] --> BqQuery[\"ConfigOverviewOrderQueries\"]\nBqQuery --> Assembler[\"OverviewDayDataAssembler\"]\nAssembler --> TypeMapper[\"BqOverviewTypeMapper\"]\nAssembler --> Store[(\"ConfigOverviewResultStore (PostgreSQL)\")]",
+        "blocking": [],
+        "should_fix": [
+          "Verify that entity labels are included on BigQuery data freshness gauges to avoid metric collisions on shared pods (BACK-015)"
+        ],
+        "nice_to_have": [
+          "Extract batch insertion chunk size into a configurable property"
+        ],
+        "verified": [
+          "BigQuery type mapper safely handles unrecognized external types with default fallbacks",
+          "Batched relational insertions execute within a single transaction boundary with rollback safety",
+          "Table stores adhere to Liquibase schema definitions with non-nullable primary keys"
+        ],
+        "repo_context": {
+          "architectural_role": "Core Pricing Backend (BigQuery Loader & Daily Aggregator)",
+          "em_strategic_lens": "Connects analytical order data with relational configuration records, enabling live metrics without runtime BigQuery queries."
+        }
+      }
     },
     {
       "number": 3414,
@@ -526,7 +583,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Sets up foundational REST API contracts, standardized exception handling, and pagination primitives for Configuration Overview (LOGDPA-2222). It defines domain error responses, role-based security assertions, and generic paged response envelopes reused by downstream city and component endpoints. Reviewers should confirm that pagination limit ceilings prevent client-driven memory spikes.",
+        "diagram_mermaid": "flowchart TD\nClient[\"Client Request\"] --> Handler[\"OverviewExceptionHandler\"]\nHandler --> PageParam[\"PageParams Validator\"]\nPageParam --> ApiContract[\"PagedResponse Envelope\"]\nApiContract --> Response[\"Standardized JSON 200/400/404\"]",
+        "blocking": [],
+        "should_fix": [
+          "Confirm that page size validation bounds enforce a hard ceiling (e.g. max 100 items per request)"
+        ],
+        "nice_to_have": [
+          "Add Swagger/OpenAPI response annotations to document error schema contracts"
+        ],
+        "verified": [
+          "Exception handler maps domain errors to consistent HTTP status codes without leaking internal stack traces",
+          "Role-based authorization assertions prevent unauthorized market mutations",
+          "Date-paged response wrappers handle null cursor boundaries cleanly"
+        ],
+        "repo_context": {
+          "architectural_role": "Core Pricing Backend (API Gateway & Paging Standards)",
+          "em_strategic_lens": "Establishes clean, standardized REST contracts across all Configuration Overview endpoints."
+        }
+      }
     },
     {
       "number": 405,
@@ -619,7 +695,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Implements runtime customer coordinate evaluation against H3-based pricing zones in the Dynamic Pricing API (LOGDPA-2104). It replaces O(N) polygon vertex scanning with O(1) Uber H3 level 8 cell arithmetic and set lookups, defending checkout latency under heavy traffic. Reviewers should note that pricing zones take precedence over legacy customer areas and are registered for boot warm-up to prevent cold-start mispricing.",
+        "diagram_mermaid": "flowchart TD\nCustomerCoord[\"Customer (Lat, Lng)\"] --> H3Convert[\"H3 Level 8 Index Conversion\"]\nH3Convert --> ZoneStore{\"PricingZoneStore Lookup\"}\nZoneStore -- \"Match\" --> ApplyZonePricing[\"Apply Zone Surcharge/Scheme\"]\nZoneStore -- \"No Match\" --> FallbackArea[\"Fallback / Standard Scheme\"]",
+        "blocking": [],
+        "should_fix": [
+          "Repoint submodule from integration branch to main prior to production release"
+        ],
+        "nice_to_have": [
+          "Add Prometheus timer metric around H3 coordinate cell resolution"
+        ],
+        "verified": [
+          "Zone evaluation precedes legacy area checks, preventing accidental fallthrough to universal pricing",
+          "Store warm-up on boot prevents cold pods from evaluating against empty zone caches",
+          "Cell conversion only executes for zone-targeted configurations, preserving sub-25ms latency"
+        ],
+        "repo_context": {
+          "architectural_role": "Dynamic Pricing API (Tier 1 Runtime Checkout Critical Path)",
+          "em_strategic_lens": "Core milestone of Location Management (Pricing Zones), unlocking sub-millisecond geographic pricing resolution."
+        }
+      }
     },
     {
       "number": 486,
@@ -1052,7 +1147,7 @@
     },
     {
       "number": 1583,
-      "title": "fix(LOGSUP-50463): add chages to save comment on experiment when exp …",
+      "title": "fix(LOGSUP-50463): add chages to save comment on experiment when exp \u2026",
       "author": "melhaoui-93",
       "url": "https://github.com/deliveryhero/logistics-dynamic-pricing-dashboard/pull/1583",
       "repo": "deliveryhero/logistics-dynamic-pricing-dashboard",
@@ -2601,7 +2696,7 @@
     },
     {
       "number": 5395,
-      "title": "LOGDPO-1975: add recording rules allowing for more accurate and fast …",
+      "title": "LOGDPO-1975: add recording rules allowing for more accurate and fast \u2026",
       "author": "awilkester",
       "url": "https://github.com/deliveryhero/logistics-alerts/pull/5395",
       "repo": "deliveryhero/logistics-alerts",
@@ -2668,7 +2763,7 @@
     },
     {
       "number": 5396,
-      "title": "LOGDPO-1975: add episode bounding to remove need for poisson drift va…",
+      "title": "LOGDPO-1975: add episode bounding to remove need for poisson drift va\u2026",
       "author": "awilkester",
       "url": "https://github.com/deliveryhero/logistics-alerts/pull/5396",
       "repo": "deliveryhero/logistics-alerts",
