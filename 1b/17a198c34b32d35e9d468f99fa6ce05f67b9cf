@@ -1,0 +1,40 @@
+scripts/batch-review.mjs
+  s_69e4bf9de5637a::t_658d37f7614dbf 93-102,111-114,116,119-122,124-132,135-142,144,147,149-153,156-168,170-222
+  s_69e4bf9de5637a::t_8b8dd9b8fb934b 256-260,262,269,271,274,295-300,309-317
+.claude/pr-rules/api.md
+  s_024776434b4138::t_e01371148558cc 50-55
+.claude/pr-rules/backend.md
+  s_024776434b4138::t_2dde8d1a058b4d 45-56
+web/index.html
+  s_69e4bf9de5637a::t_94a8e7458f24d8 843-846,848-849,851-853,856-860
+  s_69e4bf9de5637a::t_1813e0cf141a88 399-401
+  s_69e4bf9de5637a::t_adc2ab8e16e950 646-664,670-671,673-674,678-679,732,736-739
+.claude/pr-rules/dashboard.md
+  s_024776434b4138::t_bd47ac4f81fba4 44-49
+src/rules/domain-knowledge.json
+  s_024776434b4138::t_5b18f4b3d16d76 295-342
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1b17a198c34b32d35e9d468f99fa6ce05f67b9cf",
+  "prompts": {},
+  "sessions": {
+    "s_024776434b4138": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "d7268d05-966e-472a-9645-4c43365e8cf0",
+        "model": "gemini-3.5-flash"
+      },
+      "human_author": "Pradnya Tukaram Shelar <pradnya.shelar@deliveryhero.com>"
+    },
+    "s_69e4bf9de5637a": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "13c50411-9efa-4751-ab4c-ba09838cdb3e",
+        "model": "gemini-3.5-flash"
+      },
+      "human_author": "Pradnya Tukaram Shelar <pradnya.shelar@deliveryhero.com>"
+    }
+  }
+}
