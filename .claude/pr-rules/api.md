@@ -47,3 +47,9 @@ These guidelines are synthesized directly from 112 code reviews across 91 pull r
 
 ## 13. Range Boundary Validation & Testing
 - **Input Validation:** Range filters and interval objects (`from..to`) must validate `from <= to` in an `init {}` block. Test suites must explicitly verify boundary edges (e.g. `0`, exact thresholds, and negative bounds).
+
+## 14. Parameterized Tests for Pricing Overrides (`REV-016`)
+- **Exhaustive Override Testing:** Price scheme and fee resolution tests must be parameterized across all supported non-campaign override types (`BASIC`, `MEAL_FOR_ONE`, etc.) rather than hardcoding tests for a single type.
+
+## 15. Metric Nullability vs Misleading Zeros (`REV-017`)
+- **Distinguish Skipped from Zero:** When recording optional metrics or job output quantities (e.g. bytes billed, processed rows), distinguish `null` (skipped / not evaluated) from `0` (zero measured). Recording 0 for skipped operations conceals upstream pipeline failures.

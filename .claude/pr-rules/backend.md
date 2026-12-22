@@ -42,3 +42,15 @@ Synthesized from **1,858 real code reviews** across pull requests in `deliveryhe
 
 ## 12. STS Token Refresh & Sidecar Caching (`BACK-012`)
 - **Sidecar Caching:** When authenticating with downstream AWS services, retrieve tokens from the local STS sidecar with jittered in-memory caching to prevent synchronized token expiration spikes and 401 storms.
+
+## 13. Soft-Deleted Entity Isolation on Rollouts (`BACK-013`)
+- **Filter Deleted Entities:** Queries evaluating active automatic assignment constraints, rollouts, or presets must explicitly assert `deleted_at IS NULL` (or active status) to ensure soft-deleted configurations never leak into read endpoints or block future rollout commits.
+
+## 14. Exhaustive When in Kotlin Test Assertions (`BACK-014`)
+- **No Else in Enum Mappings:** When asserting behavior across override types or status enums (e.g. `AutomaticAssignmentType`), use exhaustive `when` expressions without an `else` branch so that introducing a new enum variant causes test compilation to break until explicitly verified.
+
+## 15. Entity Labels on Multi-Tenant Gauges (`BACK-015`)
+- **Tenant Metric Disambiguation:** Gauges tracking entity-specific statistics (e.g. BigQuery `bytes_billed`, `data_age_days`) must include the `entity` label to prevent multi-tenant instances on shared pods from overwriting each other's metrics.
+
+## 16. Self-Describing Liquibase Changeset Comments (`BACK-016`)
+- **No Ephemeral Ticket Shorthand:** Never use ephemeral Jira shorthand (e.g. "AC2", "Subtask 3") in changeset documentation or database comments. Migrations must be self-describing for future on-call engineers who lack Jira ticket context.

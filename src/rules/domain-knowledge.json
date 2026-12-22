@@ -292,6 +292,54 @@
       "topic": "STS Sidecar Caching & Jitter",
       "rule": "When authenticating with downstream AWS services, retrieve tokens from the local STS sidecar with jittered in-memory caching to prevent synchronized token expiration spikes.",
       "triggers": ["sts", "token", "sidecar", "credentials"]
+    },
+    {
+      "id": "BACK-013",
+      "topic": "Soft-Deleted Entity Isolation on Rollouts",
+      "rule": "Queries evaluating active automatic assignment constraints, rollouts, or presets must explicitly assert deleted_at IS NULL (or active status) to ensure soft-deleted configurations never leak into read endpoints or block future rollout commits.",
+      "triggers": ["deleted_at", "softDelete", "rollout", "assignment", "isDeleted"]
+    },
+    {
+      "id": "BACK-014",
+      "topic": "Exhaustive When in Kotlin Test Assertions",
+      "rule": "When asserting behavior across override types or status enums (e.g. AutomaticAssignmentType), use exhaustive when expressions without an else branch so that introducing a new enum variant causes test compilation to break until explicitly verified.",
+      "triggers": ["when (", "AutomaticAssignmentType", "enum", "test", "when("]
+    },
+    {
+      "id": "BACK-015",
+      "topic": "Entity Labels on Multi-Tenant Gauges",
+      "rule": "Gauges tracking entity-specific statistics (e.g. BigQuery bytes_billed, data_age_days) must include the entity label to prevent multi-tenant instances on shared pods from overwriting each other's metrics.",
+      "triggers": ["gauge", "bytes_billed", "entity", "metrics", "tag"]
+    },
+    {
+      "id": "BACK-016",
+      "topic": "Self-Describing Liquibase Changeset Comments",
+      "rule": "Never use ephemeral Jira shorthand (e.g. 'AC2', 'Subtask 3') in changeset documentation or database comments. Migrations must be self-describing for future on-call engineers who lack Jira ticket context.",
+      "triggers": ["comment", "changelog", "liquibase", "changeset"]
+    },
+    {
+      "id": "REV-016",
+      "topic": "Parameterized Tests for Pricing Overrides",
+      "rule": "Price scheme and fee resolution tests must be parameterized across all supported non-campaign override types (BASIC, MEAL_FOR_ONE, etc.) rather than hardcoding tests for a single type.",
+      "triggers": ["test", "override", "MealForOne", "PriceSchemeType", "ParameterizedTest"]
+    },
+    {
+      "id": "REV-017",
+      "topic": "Metric Nullability vs Misleading Zeros",
+      "rule": "When recording optional metrics or job output quantities (e.g. bytes billed, processed rows), distinguish null (skipped / not evaluated) from 0 (zero measured). Recording 0 for skipped operations conceals upstream pipeline failures.",
+      "triggers": ["bytesBilled", "metric", "record", "null", "gauge"]
+    },
+    {
+      "id": "DASH-012",
+      "topic": "Scoped CSS Variables in Micro-Frontends",
+      "rule": "Never publish global CSS variables (e.g. --dps-app-bar-height) directly onto document.documentElement from MFE plugins. Scope custom properties to the plugin container root to prevent style bleeding across host applications.",
+      "triggers": ["documentElement", "style", "css", "variable", "Cape"]
+    },
+    {
+      "id": "DASH-013",
+      "topic": "Query Disabling on Rapid Entity Switching",
+      "rule": "Always set enabled: Boolean(entityId) and invalidate/cancel stale in-flight queries when the active country or GEID changes, preventing race conditions where responses for a previous market populate the current view.",
+      "triggers": ["enabled:", "useQuery", "GEID", "entityId", "queryClient"]
     }
   ]
 }

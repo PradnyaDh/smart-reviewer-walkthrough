@@ -396,7 +396,9 @@
         <h1>Smart Reviewer Standup Board</h1>
         <div style="font-size: 0.75rem; color: var(--text-muted);">Tech Lead & Engineer PR Triage Command Center</div>
       </div>
-      <span class="repo-pill" id="repoPill">deliveryhero/logistics-dynamic-pricing</span>
+      <select class="repo-pill" id="repoFilter" style="border: none; cursor: pointer; outline: none; -webkit-appearance: none; padding-right: 1.5rem; background-image: url('data:image/svg+xml;utf8,<svg fill=%22white%22 height=%2216%22 viewBox=%220 0 24 24%22 width=%2216%22 xmlns=%22http://www.w3.org/2000/svg%22><path d=%22M7 10l5 5 5-5z%22/></svg>'); background-repeat: no-repeat; background-position: right 0.5rem center;" onchange="renderDashboard()">
+        <option value="all">All Pricing Repositories</option>
+      </select>
     </div>
     <div class="header-actions">
       <button class="btn btn-outline" id="copySlackBtn" onclick="copySlackDigest()">📋 Copy Slack Standup Digest</button>
@@ -641,15 +643,40 @@
           }
         ];
       }
+
+      // Populate repo filter dropdown
+      const repoFilter = document.getElementById('repoFilter');
+      if (repoFilter) {
+        const uniqueRepos = [...new Set(PR_DATA.map(p => p.repo || p.repoName).filter(Boolean))];
+        if (uniqueRepos.length > 1) {
+          repoFilter.innerHTML = `<option value="all">🌐 All Pricing Repositories (${PR_DATA.length} PRs)</option>` +
+            uniqueRepos.map(r => {
+              const name = r.includes('/') ? r.split('/')[1] : r;
+              const count = PR_DATA.filter(p => (p.repo === r || p.repoName === r)).length;
+              return `<option value="${r}">${name} (${count})</option>`;
+            }).join('');
+        } else if (uniqueRepos.length === 1) {
+          const r = uniqueRepos[0];
+          const name = r.includes('/') ? r.split('/')[1] : r;
+          repoFilter.innerHTML = `<option value="${r}">${name} (${PR_DATA.length})</option>`;
+        }
+      }
+
       renderDashboard();
     }
 
     function renderDashboard() {
       const q = (document.getElementById('searchInput').value || '').toLowerCase();
+      const repoSel = document.getElementById('repoFilter') ? document.getElementById('repoFilter').value : 'all';
+
       const filtered = PR_DATA.filter(p => {
+        const matchesRepo = (repoSel === 'all') || (p.repo === repoSel) || (p.repoName === repoSel);
+        if (!matchesRepo) return false;
         return p.title.toLowerCase().includes(q) ||
                p.author.toLowerCase().includes(q) ||
                String(p.number).includes(q) ||
+               (p.repo || '').toLowerCase().includes(q) ||
+               (p.repoName || '').toLowerCase().includes(q) ||
                (p.risk.sensitiveCategories || []).some(c => c.toLowerCase().includes(q));
       });
 
@@ -702,10 +729,14 @@
 
       const sensitiveTags = (pr.risk.sensitiveCategories || []).map(c => `<span class="tag tag-danger">${c}</span>`).join('');
       const tagClass = pr.risk.riskLevel === 'HIGH' ? 'tag-danger' : (pr.risk.riskLevel === 'MEDIUM' ? 'tag-warning' : 'tag-success');
+      const repoDisplay = pr.repoName || (pr.repo ? pr.repo.split('/')[1] : 'pricing');
 
       div.innerHTML = `
         <div class="card-top">
-          <a href="${pr.url}" target="_blank" class="pr-num" onclick="event.stopPropagation()">#${pr.number}</a>
+          <div style="display:flex;align-items:center;gap:0.4rem;">
+            <span class="tag tag-muted" style="font-size:0.68rem;padding:0.15rem 0.45rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.08);">${escapeHtml(repoDisplay)}</span>
+            <a href="${pr.url}" target="_blank" class="pr-num" onclick="event.stopPropagation()">#${pr.number}</a>
+          </div>
           <span class="tag ${tagClass}">${pr.risk.riskLevel}</span>
         </div>
         <div class="card-title">${escapeHtml(pr.title)}</div>
@@ -809,16 +840,24 @@
     }
 
     function copySlackDigest() {
-      const high = PR_DATA.filter(p => p.risk.recommendation === 'ESCALATE_HUMAN');
-      const fast = PR_DATA.filter(p => p.risk.recommendation === 'FAST_PATH');
+      const repoSel = document.getElementById('repoFilter') ? document.getElementById('repoFilter').value : 'all';
+      const scopedPrs = PR_DATA.filter(p => repoSel === 'all' || p.repo === repoSel || p.repoName === repoSel);
+      const high = scopedPrs.filter(p => p.risk.recommendation === 'ESCALATE_HUMAN');
+      const fast = scopedPrs.filter(p => p.risk.recommendation === 'FAST_PATH');
 
-      let text = `*🧭 Sprint PR Standup Digest (${PR_DATA.length} Open PRs)*\n`;
+      const scopeTitle = repoSel === 'all' ? 'Pricing Domain' : (repoSel.split('/')[1] || repoSel);
+      let text = `*🧭 Sprint PR Standup Digest — ${scopeTitle} (${scopedPrs.length} Open PRs)*\n`;
       text += `• 🔴 *High Blast Radius (${high.length} PRs need senior review):*\n`;
-      high.slice(0, 4).forEach(p => {
-        text += `   - <${p.url}|#${p.number}: ${p.title}> (@${p.author}) -> ${p.routing.reviewers.slice(0, 1).join('') || 'reviewers'}\n`;
+      high.slice(0, 5).forEach(p => {
+        const repoLabel = p.repoName || (p.repo ? p.repo.split('/')[1] : 'pricing');
+        text += `   - <${p.url}|[${repoLabel}#${p.number}] ${p.title}> (@${p.author}) -> ${(p.routing.reviewers || []).slice(0, 1).join('') || 'reviewers'}\n`;
       });
       if (fast.length > 0) {
-        text += `• 🟢 *Fast-Track Ready (${fast.length} PRs ready for rapid sign-off)*\n`;
+        text += `• 🟢 *Fast-Track Ready (${fast.length} PRs ready for rapid sign-off):*\n`;
+        fast.slice(0, 4).forEach(p => {
+          const repoLabel = p.repoName || (p.repo ? p.repo.split('/')[1] : 'pricing');
+          text += `   - <${p.url}|[${repoLabel}#${p.number}] ${p.title}> (@${p.author})\n`;
+        });
       }
 
       navigator.clipboard.writeText(text);

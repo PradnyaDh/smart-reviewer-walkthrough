@@ -41,3 +41,9 @@ Synthesized from **1,284 real code reviews** across pull requests in `deliveryhe
 
 ## 11. Package Hygiene & Dependency Cleanliness (`DASH-011`)
 - **Immediate Pruning:** Remove unused packages from `package.json` immediately when refactoring or retiring legacy utilities to keep bundle sizes lean.
+
+## 12. Scoped CSS Variables in Micro-Frontends (`DASH-012`)
+- **No DocumentElement Side-Effects:** Never publish global CSS variables (e.g. `--dps-app-bar-height`) directly onto `document.documentElement` from MFE plugins. Scope custom properties to the plugin container root to prevent style bleeding across host applications.
+
+## 13. Query Disabling on Rapid Entity Switching (`DASH-013`)
+- **Prevent GEID Stale Reads:** Always set `enabled: Boolean(entityId)` and invalidate/cancel stale in-flight queries when the active country or GEID changes, preventing race conditions where responses for a previous market populate the current view.

@@ -90,112 +90,136 @@ async function main() {
     process.exit(help ? 0 : 1);
   }
 
-  const [ownerRepo] = positional;
-  const [owner, repo] = ownerRepo.split("/");
-  if (!owner || !repo) {
+  const repoTargets = positional
+    .map((p) => p.replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "").trim())
+    .filter(Boolean)
+    .map((slug) => {
+      const [owner, repo] = slug.split("/");
+      return { owner, repo, slug };
+    })
+    .filter((r) => r.owner && r.repo);
+
+  if (repoTargets.length === 0) {
     printUsage();
     process.exit(1);
   }
 
   const octokit = github.getOctokit(getGithubToken());
 
-  console.error(`\n🔎 Scanning repository: ${owner}/${repo} (State: ${state}, Limit: ${limit})...`);
-  const { data: prs } = await octokit.rest.pulls.list({
-    owner,
-    repo,
-    state,
-    per_page: limit,
-    sort: "updated",
-    direction: "desc",
-  });
-
-  if (prs.length === 0) {
-    console.error(`No ${state} pull requests found in ${owner}/${repo}.`);
-    process.exit(0);
-  }
-
-  console.error(`Found ${prs.length} pull requests. Running deterministic risk & routing evaluation...\n`);
-
   const triaged = [];
 
-  for (const pr of prs) {
-    process.stderr.write(`  ↳ [#${pr.number}] ${pr.title.slice(0, 45)}... `);
-
-    let changedFiles = [];
-    let additions = 0;
-    let deletions = 0;
+  for (const target of repoTargets) {
+    const { owner, repo, slug } = target;
+    console.error(`\n🔎 Scanning repository: ${slug} (State: ${state}, Limit: ${limit})...`);
+    let prs = [];
     try {
-      const { data: files } = await octokit.rest.pulls.listFiles({
+      const { data } = await octokit.rest.pulls.list({
         owner,
         repo,
-        pull_number: pr.number,
+        state,
+        per_page: limit,
+        sort: "updated",
+        direction: "desc",
       });
-      changedFiles = files.map((f) => f.filename);
-      additions = files.reduce((acc, f) => acc + (f.additions || 0), 0);
-      deletions = files.reduce((acc, f) => acc + (f.deletions || 0), 0);
-    } catch {
-      // Ignore
+      prs = data || [];
+    } catch (err) {
+      console.error(`❌ Could not fetch PRs for ${slug}: ${err.message}`);
+      continue;
     }
 
-    const risk = evaluateRisk({
-      changedFiles,
-      totalAdditions: additions,
-      totalDeletions: deletions,
-      isDraft: pr.draft,
-    });
+    if (prs.length === 0) {
+      console.error(`No ${state} pull requests found in ${slug}.`);
+      continue;
+    }
 
-    const routing = await resolveReviewers({
-      octokit,
-      owner,
-      repo,
-      changedFiles,
-    });
+    console.error(`Found ${prs.length} pull requests in ${slug}. Running deterministic risk & routing evaluation...\n`);
 
-    let aiReview = null;
-    if (fullAi) {
+    for (const pr of prs) {
+      process.stderr.write(`  ↳ [${repo}#${pr.number}] ${pr.title.slice(0, 42)}... `);
+
+      let changedFiles = [];
+      let additions = 0;
+      let deletions = 0;
       try {
-        const res = await generateAndMaybePost({
-          octokit,
+        const { data: files } = await octokit.rest.pulls.listFiles({
           owner,
           repo,
-          pullNumber: pr.number,
-          prTitle: pr.title,
-          prBody: pr.body,
-          anthropicApiKey: process.env.ANTHROPIC_API_KEY,
-          anthropicBaseUrl: process.env.ANTHROPIC_BASE_URL,
-          model,
-          post: false,
-          log: () => {},
+          pull_number: pr.number,
         });
-        aiReview = res?.walkthrough;
-      } catch (err) {
-        // AI failure shouldn't abort triage
+        changedFiles = files.map((f) => f.filename);
+        additions = files.reduce((acc, f) => acc + (f.additions || 0), 0);
+        deletions = files.reduce((acc, f) => acc + (f.deletions || 0), 0);
+      } catch {
+        // Ignore
       }
+
+      const risk = evaluateRisk({
+        changedFiles,
+        totalAdditions: additions,
+        totalDeletions: deletions,
+        isDraft: pr.draft,
+      });
+
+      const routing = await resolveReviewers({
+        octokit,
+        owner,
+        repo,
+        changedFiles,
+      });
+
+      let aiReview = null;
+      if (fullAi) {
+        try {
+          const res = await generateAndMaybePost({
+            octokit,
+            owner,
+            repo,
+            pullNumber: pr.number,
+            prTitle: pr.title,
+            prBody: pr.body,
+            anthropicApiKey: process.env.ANTHROPIC_API_KEY,
+            anthropicBaseUrl: process.env.ANTHROPIC_BASE_URL,
+            model,
+            post: false,
+            log: () => {},
+          });
+          aiReview = res?.walkthrough;
+        } catch (err) {
+          // AI failure shouldn't abort triage
+        }
+      }
+
+      const createdAt = new Date(pr.created_at);
+      const ageDays = Math.max(0.1, parseFloat(((Date.now() - createdAt.getTime()) / (1000 * 60 * 60 * 24)).toFixed(1)));
+
+      const item = {
+        number: pr.number,
+        title: pr.title,
+        author: pr.user?.login || "unknown",
+        url: pr.html_url,
+        repo: slug,
+        repoName: repo,
+        draft: pr.draft,
+        createdAt: pr.created_at,
+        ageDays,
+        additions,
+        deletions,
+        totalLines: additions + deletions,
+        fileCount: changedFiles.length,
+        risk,
+        routing,
+        aiReview,
+      };
+
+      triaged.push(item);
+      const badge = risk.riskLevel === "HIGH" ? "🔴 HIGH" : risk.riskLevel === "MEDIUM" ? "🟡 MED" : "🟢 LOW";
+      process.stderr.write(`${badge} (${risk.recommendation})\n`);
     }
+  }
 
-    const createdAt = new Date(pr.created_at);
-    const ageDays = Math.max(0.1, parseFloat(((Date.now() - createdAt.getTime()) / (1000 * 60 * 60 * 24)).toFixed(1)));
-
-    const item = {
-      number: pr.number,
-      title: pr.title,
-      author: pr.user?.login || "unknown",
-      url: pr.html_url,
-      draft: pr.draft,
-      createdAt: pr.created_at,
-      ageDays,
-      additions,
-      deletions,
-      totalLines: additions + deletions,
-      fileCount: changedFiles.length,
-      risk,
-      routing,
-      aiReview,
-    };
-
-    triaged.push(item);
-    const badge = risk.riskLevel === "HIGH" ? "🔴 HIGH" : risk.riskLevel === "MEDIUM" ? "🟡 MED" : "🟢 LOW";
-    process.stderr.write(`${badge} (${risk.recommendation})\n`);
+  if (triaged.length === 0) {
+    console.error(`\nNo pull requests found across target repositories.`);
+    process.exit(0);
   }
 
   // Group by risk
@@ -229,20 +253,25 @@ async function main() {
   const dataPath = path.join(webDir, "data.json");
   try {
     if (!fs.existsSync(webDir)) fs.mkdirSync(webDir, { recursive: true });
-    const payload = { metrics: throughputMetrics, prs: triaged };
+    const payload = {
+      metrics: throughputMetrics,
+      prs: triaged,
+      repos: repoTargets.map((r) => r.slug),
+    };
     fs.writeFileSync(dataPath, JSON.stringify(payload, null, 2), "utf8");
-    console.error(`\n[batch-review] 💾 Saved fresh triage snapshot & metrics (${triaged.length} PRs) to web/data.json`);
+    console.error(`\n[batch-review] 💾 Saved fresh triage snapshot & metrics (${triaged.length} PRs across ${repoTargets.length} repo(s)) to web/data.json`);
   } catch (err) {
     console.error(`[batch-review] Note: could not write data.json (${err.message})`);
   }
 
   // Build Markdown Dashboard
   const now = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
+  const repoHeader = repoTargets.length === 1 ? `\`${repoTargets[0].slug}\`` : `${repoTargets.length} Repositories (${repoTargets.map((r) => r.repo).join(", ")})`;
   const lines = [
-    `# 📊 Sprint PR Triage Dashboard: \`${owner}/${repo}\``,
+    `# 📊 Sprint PR Triage Dashboard: ${repoHeader}`,
     ``,
     `- **Scan Date:** ${now}`,
-    `- **Total PRs Evaluated:** ${triaged.length} (\`${state}\`)`,
+    `- **Total PRs Evaluated:** ${triaged.length} (\`${state}\`) across ${repoTargets.length} repository/repositories`,
     `- **Fast-Track Candidates (Low Risk):** **${fastTrack.length}** 🟢`,
     `- **Standard Reviews (Medium Risk):** **${standard.length}** 🟡`,
     `- **Escalated to Domain Leads (High Blast Radius):** **${escalated.length}** 🔴`,
@@ -263,8 +292,12 @@ async function main() {
     ``,
     `## 🚦 Executive Triage Matrix`,
     ``,
-    `| PR | Title | Author | Age | Risk Level | Recommendation | Size | Sensitive Paths | Suggested Reviewers |`,
-    `| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :--- |`,
+    repoTargets.length > 1
+      ? `| Repo | PR | Title | Author | Age | Risk Level | Recommendation | Size | Sensitive Paths | Suggested Reviewers |`
+      : `| PR | Title | Author | Age | Risk Level | Recommendation | Size | Sensitive Paths | Suggested Reviewers |`,
+    repoTargets.length > 1
+      ? `| :--- | :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :--- |`
+      : `| :---: | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :--- |`,
   ];
 
   for (const t of triaged) {
@@ -273,9 +306,15 @@ async function main() {
     const reviewers = t.routing.reviewers.length > 0 ? t.routing.reviewers.join(" ") : "_auto_";
     const titleSnippet = t.title.length > 35 ? t.title.slice(0, 32) + "..." : t.title;
 
-    lines.push(
-      `| [#${t.number}](${t.url}) | ${titleSnippet} | @${t.author} | ${t.ageDays}d | ${icon} \`${t.risk.riskLevel}\` | \`${t.risk.recommendation}\` | ${t.totalLines} lines (${t.fileCount}f) | ${sensitive} | ${reviewers} |`
-    );
+    if (repoTargets.length > 1) {
+      lines.push(
+        `| \`${t.repoName}\` | [#${t.number}](${t.url}) | ${titleSnippet} | @${t.author} | ${t.ageDays}d | ${icon} \`${t.risk.riskLevel}\` | \`${t.risk.recommendation}\` | ${t.totalLines} lines (${t.fileCount}f) | ${sensitive} | ${reviewers} |`
+      );
+    } else {
+      lines.push(
+        `| [#${t.number}](${t.url}) | ${titleSnippet} | @${t.author} | ${t.ageDays}d | ${icon} \`${t.risk.riskLevel}\` | \`${t.risk.recommendation}\` | ${t.totalLines} lines (${t.fileCount}f) | ${sensitive} | ${reviewers} |`
+      );
+    }
   }
 
   lines.push("", "---", "");
