@@ -131,18 +131,32 @@ async function main() {
 
   const octokit = github.getOctokit(getGithubToken());
 
+  const SHARED_REPOS = new Set([
+    "logistics-kubernetes",
+    "logistics-alerts",
+    "logistics-infra-terraform",
+    "logistics-terraform",
+    "logistics-customer-commons",
+  ]);
+
+  const PRICING_TEXT_PATTERN = /(?:LOGDPA|LOGDPO|LOGDPW|LOGP|LOGSUP|PRICING|LOGDP|APDS|APDD)-\d+|dynamic-pricing|\bdps\b|precomputed|benefit-capping|vp-proxy|\bpricing\b/i;
+  const PRICING_PATH_PATTERN = /(?:dynamic-pricing|pricing|dps|benefit-capping|vp-proxy)/i;
+
   const triaged = [];
 
   for (const target of repoTargets) {
     const { owner, repo, slug } = target;
-    console.error(`\n🔎 Scanning repository: ${slug} (State: ${state}, Limit: ${limit})...`);
+    const isShared = SHARED_REPOS.has(repo);
+    const fetchLimit = isShared ? Math.max(limit * 8, 60) : limit;
+
+    console.error(`\n🔎 Scanning repository: ${slug} (State: ${state}, Limit: ${limit}${isShared ? " [Shared - Pricing Filter Active]" : ""})...`);
     let prs = [];
     try {
       const { data } = await octokit.rest.pulls.list({
         owner,
         repo,
         state,
-        per_page: limit,
+        per_page: fetchLimit,
         sort: "updated",
         direction: "desc",
       });
@@ -159,8 +173,9 @@ async function main() {
 
     console.error(`Found ${prs.length} pull requests in ${slug}. Running deterministic risk & routing evaluation...\n`);
 
+    let repoPRCount = 0;
     for (const pr of prs) {
-      process.stderr.write(`  ↳ [${repo}#${pr.number}] ${pr.title.slice(0, 42)}... `);
+      if (repoPRCount >= limit) break;
 
       let changedFiles = [];
       let additions = 0;
@@ -177,6 +192,18 @@ async function main() {
       } catch {
         // Ignore
       }
+
+      // In shared repos (e.g. logistics-kubernetes, logistics-alerts), ensure PR is Pricing-specific
+      if (isShared) {
+        const matchesTitleOrBody = PRICING_TEXT_PATTERN.test(pr.title || "") || PRICING_TEXT_PATTERN.test(pr.body || "");
+        const matchesFiles = changedFiles.some((f) => PRICING_PATH_PATTERN.test(f));
+        if (!matchesTitleOrBody && !matchesFiles) {
+          continue; // Skip non-pricing PRs from other tribes
+        }
+      }
+
+      repoPRCount++;
+      process.stderr.write(`  ↳ [${repo}#${pr.number}] ${pr.title.slice(0, 42)}... `);
 
       const risk = evaluateRisk({
         changedFiles,
