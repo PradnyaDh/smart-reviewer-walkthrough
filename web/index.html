@@ -7146,24 +7146,70 @@
     let METRICS_DATA = (typeof EMBEDDED_DATA !== 'undefined' && EMBEDDED_DATA.metrics) ? EMBEDDED_DATA.metrics : null;
 
         // Team Classification & Filtering
-    const MECH_AUTHORS = new Set(['dahyeong-dh', 'shakhan-dh', 'dakdao', 'jhayk', 'pawel-wyrwinski', 'marcelocordeiro', 'poonam-badgujar', 'poonambadgujar-dh', 'mohsen-jahanshahi', 'kamildh', 'onur-ozel-dh', 'melhaoui-93']);
-    const ALGO_AUTHORS = new Set(['awilkester', 'senpeng-li', 'lgonzalezgomez', 'viktoria-gagua', 'marcborras73', 'david26694', 'joycewamwea']);
+    const MECH_AUTHORS = new Set([
+      'dahyeong-dh',
+      'shakhan-dh',
+      'dakdao',
+      'jhayk',
+      'pawel-wyrwinski',
+      'marcelocordeiro',
+      'poonam-badgujar',
+      'poonambadgujar-dh',
+      'loveth-oti',
+      'loveth ugochukwu oti',
+      'kamildh'
+    ]);
+
+    const SUBS_AUTHORS = new Set([
+      'mohsen-jahanshahi',
+      'onur-ozel-dh',
+      'onur ozel'
+    ]);
+
+    const ALGO_AUTHORS = new Set([
+      'awilkester',
+      'fernandocamargo-deliveryhero',
+      'fernando del buono',
+      'senpeng-li',
+      'irina-karpova',
+      'ira karpova',
+      'ilja-avanasjev',
+      'ilja avanasjev',
+      'melhaoui-93',
+      'abderrahmane melhaoui',
+      'laura-tort',
+      'laura tort alsina',
+      'lgonzalezgomez',
+      'viktoria-gagua',
+      'marcborras73',
+      'david26694',
+      'joycewamwea'
+    ]);
+
+    const STAFF_AUTHORS = new Set([
+      'evgenii-ishutin',
+      'evgenii ishutin'
+    ]);
 
     function classifyTeam(p) {
       const title = (p.title || '').toUpperCase();
       const author = (p.author || '').toLowerCase();
       const repo = (p.repoName || p.repo || '').toLowerCase();
 
+      // 1. Direct Author Squad Assignment (Highest Priority)
+      if (MECH_AUTHORS.has(author)) return 'mechanisms';
+      if (SUBS_AUTHORS.has(author)) return 'subscribers';
+      if (ALGO_AUTHORS.has(author)) return 'algo';
+
+      // 2. Jira Ticket Prefix Mapping
       if (title.includes('LOGDPA')) return 'mechanisms';
       if (title.includes('LOGDPW') || repo.includes('benefit-capping')) return 'subscribers';
       if (title.includes('LOGDPO') || title.includes('APDS') || title.includes('APDD') || repo.includes('model') || repo.includes('optimization')) return 'algo';
 
-      if (MECH_AUTHORS.has(author)) return 'mechanisms';
-      if (ALGO_AUTHORS.has(author)) return 'algo';
-
+      // 3. Squad Domain Keywords
       const lowerTitle = (p.title || '').toLowerCase();
       if (lowerTitle.includes('subscription') || lowerTitle.includes('capping') || lowerTitle.includes('pandapro')) return 'subscribers';
-      if (lowerTitle.includes('tod') || lowerTitle.includes('mab') || lowerTitle.includes('experiment') || lowerTitle.includes('solver')) return 'algo';
+      if (lowerTitle.includes('tod') || lowerTitle.includes('mab') || lowerTitle.includes('experiment') || lowerTitle.includes('solver') || lowerTitle.includes('pareto') || lowerTitle.includes('cupac')) return 'algo';
       if (lowerTitle.includes('fluentbit') || lowerTitle.includes('dps rtg') || lowerTitle.includes('config overview') || lowerTitle.includes('pricing zones')) return 'mechanisms';
 
       return 'other';
