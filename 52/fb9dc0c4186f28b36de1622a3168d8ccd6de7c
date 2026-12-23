@@ -1,0 +1,19 @@
+web/index.html
+  s_024776434b4138::t_334f9dac736c84 503-660,738-895,1352-1367,1370-1387,1389,7592-7678,7706-7713,7814-7823
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "52fb9dc0c4186f28b36de1622a3168d8ccd6de7c",
+  "prompts": {},
+  "sessions": {
+    "s_024776434b4138": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "d7268d05-966e-472a-9645-4c43365e8cf0",
+        "model": "gemini-3.5-flash"
+      },
+      "human_author": "Pradnya Tukaram Shelar <pradnya.shelar@deliveryhero.com>"
+    }
+  }
+}
