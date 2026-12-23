@@ -1,0 +1,19 @@
+README.md
+  s_024776434b4138::t_116e9c66b0a164 3-5,24,30,37-39,64,73-76,80,89,93-94,100,108,124-165,180,186,190,192,197,199-200,202-203,208,212,219,250
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "dfd587b79dbbdd5d0b4ece98ae9cebc355ed2159",
+  "prompts": {},
+  "sessions": {
+    "s_024776434b4138": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "d7268d05-966e-472a-9645-4c43365e8cf0",
+        "model": "gemini-3.5-flash"
+      },
+      "human_author": "Pradnya Tukaram Shelar <pradnya.shelar@deliveryhero.com>"
+    }
+  }
+}
