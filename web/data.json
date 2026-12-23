@@ -1,17 +1,268 @@
 {
   "metrics": {
-    "totalEvaluated": 37,
-    "avgAgeDays": 118,
-    "medianAgeDays": 29,
-    "fastTrackCount": 7,
-    "fastTrackPercentage": "19%",
-    "escalatedCount": 28,
-    "escalatedPercentage": "76%",
+    "totalEvaluated": 69,
+    "avgAgeDays": 113.3,
+    "medianAgeDays": 36,
+    "fastTrackCount": 10,
+    "fastTrackPercentage": "14%",
+    "escalatedCount": 57,
+    "escalatedPercentage": "83%",
     "targetLifetimeHours": 48,
     "targetFirstReviewHours": 4,
     "targetRoundTrips": 1.5
   },
   "prs": [
+    {
+      "number": 3403,
+      "title": "LOGDPA-2221 : [WS] Metrics core: shares, deltas, live rule and averages",
+      "author": "dahyeong-dh",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3403",
+      "repo": "deliveryhero/logistics-dynamic-pricing",
+      "repoName": "logistics-dynamic-pricing",
+      "draft": false,
+      "createdAt": "2026-12-16T14:41:16Z",
+      "ageDays": 6.9,
+      "additions": 1769,
+      "deletions": 19,
+      "totalLines": 1788,
+      "fileCount": 27,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 1788,
+        "fileCount": 27,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewActivity.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewArithmetic.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewAverageFee.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewCityDf.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewDataFreshness.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "Diff exceeds standard threshold: 1788 lines changed across 27 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/dps-workspace",
+          "@deliveryhero/dps-api",
+          "@deliveryhero/dps-optimization"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewActivity.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewArithmetic.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewAverageFee.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewCityDf.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewDataFreshness.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          }
+        ]
+      },
+      "aiReview": {
+        "summary": "This pull request implements the core metrics engine for Configuration Overview (LOGDPA-2221). It introduces calculation facades and repository aggregations to compute daily order shares, tier shares, average delivery fees, and data freshness metrics across configuration objects. Reviewers should verify that large aggregation queries over daily component tables use index-backed range bounds to prevent query timeouts.",
+        "diagram_mermaid": "flowchart TD\nClient[\"Overview UI / API\"] --> MetricsSvc[\"OverviewMetricsService\"]\nMetricsSvc --> SumsFacade[\"OverviewComponentSumsFacade\"]\nMetricsSvc --> CountsFacade[\"OverviewOrderCountsFacade\"]\nSumsFacade --> CompDailyRepo[(\"OverviewOrderComponentDailyRepository\")]\nCountsFacade --> OrderTotalRepo[(\"OverviewOrderTotalDailyRepository\")]",
+        "blocking": [],
+        "should_fix": [
+          "Ensure BigQuery date partition filters align with local PostgreSQL daily interval queries"
+        ],
+        "nice_to_have": [
+          "Consider caching computed city-level summary ratios during peak daytime traffic"
+        ],
+        "verified": [
+          "Order share calculations clamp ratios safely and guard against divide-by-zero when order counts are 0",
+          "Repository queries enforce explicit daily window intervals to bound database memory consumption",
+          "All currency and ratio arithmetic uses BigDecimal or typed arithmetic helpers"
+        ],
+        "repo_context": {
+          "architectural_role": "Core Pricing Backend & Admin (Tier 2 Relational Ingestion & Aggregation)",
+          "em_strategic_lens": "Part of the marquee Q4 Configuration Overview initiative, unblocking real-time commercial rule visibility for operations."
+        }
+      }
+    },
+    {
+      "number": 3414,
+      "title": "Logdpa 2222 config overview plumbing",
+      "author": "dakdao",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3414",
+      "repo": "deliveryhero/logistics-dynamic-pricing",
+      "repoName": "logistics-dynamic-pricing",
+      "draft": false,
+      "createdAt": "2026-12-21T07:24:04Z",
+      "ageDays": 2.2,
+      "additions": 1631,
+      "deletions": 2,
+      "totalLines": 1633,
+      "fileCount": 30,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 1633,
+        "fileCount": 30,
+        "sensitiveCategories": [
+          "Core Pricing & Fees",
+          "Security & Auth"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/OverviewApi.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/OverviewErrors.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/OverviewExceptionHandler.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/PageParams.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/PagedResponses.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees, Security & Auth",
+          "Diff exceeds standard threshold: 1633 lines changed across 30 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/dps-workspace",
+          "@deliveryhero/dps-api",
+          "@deliveryhero/dps-optimization"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/OverviewApi.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/OverviewErrors.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/OverviewExceptionHandler.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/PageParams.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/PagedResponses.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          }
+        ]
+      },
+      "aiReview": {
+        "summary": "Sets up foundational REST API contracts, standardized exception handling, and pagination primitives for Configuration Overview (LOGDPA-2222). It defines domain error responses, role-based security assertions, and generic paged response envelopes reused by downstream city and component endpoints. Reviewers should confirm that pagination limit ceilings prevent client-driven memory spikes.",
+        "diagram_mermaid": "flowchart TD\nClient[\"Client Request\"] --> Handler[\"OverviewExceptionHandler\"]\nHandler --> PageParam[\"PageParams Validator\"]\nPageParam --> ApiContract[\"PagedResponse Envelope\"]\nApiContract --> Response[\"Standardized JSON 200/400/404\"]",
+        "blocking": [],
+        "should_fix": [
+          "Confirm that page size validation bounds enforce a hard ceiling (e.g. max 100 items per request)"
+        ],
+        "nice_to_have": [
+          "Add Swagger/OpenAPI response annotations to document error schema contracts"
+        ],
+        "verified": [
+          "Exception handler maps domain errors to consistent HTTP status codes without leaking internal stack traces",
+          "Role-based authorization assertions prevent unauthorized market mutations",
+          "Date-paged response wrappers handle null cursor boundaries cleanly"
+        ],
+        "repo_context": {
+          "architectural_role": "Core Pricing Backend (API Gateway & Paging Standards)",
+          "em_strategic_lens": "Establishes clean, standardized REST contracts across all Configuration Overview endpoints."
+        }
+      }
+    },
     {
       "number": 3415,
       "title": "Logdpa 2222 config overview cities",
@@ -21,7 +272,7 @@
       "repoName": "logistics-dynamic-pricing",
       "draft": false,
       "createdAt": "2026-12-21T16:46:40Z",
-      "ageDays": 1.7,
+      "ageDays": 1.8,
       "additions": 1186,
       "deletions": 1,
       "totalLines": 1187,
@@ -117,131 +368,6 @@
         ]
       },
       "aiReview": null
-    },
-    {
-      "number": 3414,
-      "title": "Logdpa 2222 config overview plumbing",
-      "author": "dakdao",
-      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3414",
-      "repo": "deliveryhero/logistics-dynamic-pricing",
-      "repoName": "logistics-dynamic-pricing",
-      "draft": false,
-      "createdAt": "2026-12-21T07:24:04Z",
-      "ageDays": 2.1,
-      "additions": 394,
-      "deletions": 0,
-      "totalLines": 394,
-      "fileCount": 11,
-      "risk": {
-        "riskLevel": "HIGH",
-        "recommendation": "ESCALATE_HUMAN",
-        "totalLinesChanged": 394,
-        "fileCount": 11,
-        "sensitiveCategories": [
-          "Core Pricing & Fees",
-          "Security & Auth"
-        ],
-        "flaggedFiles": [
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/OverviewApi.kt",
-            "category": "Core Pricing & Fees"
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/OverviewErrors.kt",
-            "category": "Core Pricing & Fees"
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/OverviewExceptionHandler.kt",
-            "category": "Core Pricing & Fees"
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/PageParams.kt",
-            "category": "Core Pricing & Fees"
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/PagedResponses.kt",
-            "category": "Core Pricing & Fees"
-          }
-        ],
-        "reasons": [
-          "Touches sensitive path(s): Core Pricing & Fees, Security & Auth"
-        ]
-      },
-      "routing": {
-        "reviewers": [
-          "@deliveryhero/dps-workspace",
-          "@deliveryhero/dps-api",
-          "@deliveryhero/dps-optimization"
-        ],
-        "source": "CODEOWNERS",
-        "rulesMatched": [
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/OverviewApi.kt",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/dps-workspace",
-              "@deliveryhero/dps-api",
-              "@deliveryhero/dps-optimization"
-            ]
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/OverviewErrors.kt",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/dps-workspace",
-              "@deliveryhero/dps-api",
-              "@deliveryhero/dps-optimization"
-            ]
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/OverviewExceptionHandler.kt",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/dps-workspace",
-              "@deliveryhero/dps-api",
-              "@deliveryhero/dps-optimization"
-            ]
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/PageParams.kt",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/dps-workspace",
-              "@deliveryhero/dps-api",
-              "@deliveryhero/dps-optimization"
-            ]
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/api/PagedResponses.kt",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/dps-workspace",
-              "@deliveryhero/dps-api",
-              "@deliveryhero/dps-optimization"
-            ]
-          }
-        ]
-      },
-      "aiReview": {
-        "summary": "Sets up foundational REST API contracts, standardized exception handling, and pagination primitives for Configuration Overview (LOGDPA-2222). It defines domain error responses, role-based security assertions, and generic paged response envelopes reused by downstream city and component endpoints. Reviewers should confirm that pagination limit ceilings prevent client-driven memory spikes.",
-        "diagram_mermaid": "flowchart TD\nClient[\"Client Request\"] --> Handler[\"OverviewExceptionHandler\"]\nHandler --> PageParam[\"PageParams Validator\"]\nPageParam --> ApiContract[\"PagedResponse Envelope\"]\nApiContract --> Response[\"Standardized JSON 200/400/404\"]",
-        "blocking": [],
-        "should_fix": [
-          "Confirm that page size validation bounds enforce a hard ceiling (e.g. max 100 items per request)"
-        ],
-        "nice_to_have": [
-          "Add Swagger/OpenAPI response annotations to document error schema contracts"
-        ],
-        "verified": [
-          "Exception handler maps domain errors to consistent HTTP status codes without leaking internal stack traces",
-          "Role-based authorization assertions prevent unauthorized market mutations",
-          "Date-paged response wrappers handle null cursor boundaries cleanly"
-        ],
-        "repo_context": {
-          "architectural_role": "Core Pricing Backend (API Gateway & Paging Standards)",
-          "em_strategic_lens": "Establishes clean, standardized REST contracts across all Configuration Overview endpoints."
-        }
-      }
     },
     {
       "number": 3404,
@@ -369,131 +495,6 @@
       }
     },
     {
-      "number": 3403,
-      "title": "LOGDPA-2221 : [WS] Metrics core: shares, deltas, live rule and averages",
-      "author": "dahyeong-dh",
-      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3403",
-      "repo": "deliveryhero/logistics-dynamic-pricing",
-      "repoName": "logistics-dynamic-pricing",
-      "draft": false,
-      "createdAt": "2026-12-16T14:41:16Z",
-      "ageDays": 6.8,
-      "additions": 2282,
-      "deletions": 4,
-      "totalLines": 2286,
-      "fileCount": 30,
-      "risk": {
-        "riskLevel": "HIGH",
-        "recommendation": "ESCALATE_HUMAN",
-        "totalLinesChanged": 2286,
-        "fileCount": 30,
-        "sensitiveCategories": [
-          "Core Pricing & Fees"
-        ],
-        "flaggedFiles": [
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewActivity.kt",
-            "category": "Core Pricing & Fees"
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewArithmetic.kt",
-            "category": "Core Pricing & Fees"
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewAverageFee.kt",
-            "category": "Core Pricing & Fees"
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewCityDf.kt",
-            "category": "Core Pricing & Fees"
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewDataFreshness.kt",
-            "category": "Core Pricing & Fees"
-          }
-        ],
-        "reasons": [
-          "Touches sensitive path(s): Core Pricing & Fees",
-          "Diff exceeds standard threshold: 2286 lines changed across 30 files"
-        ]
-      },
-      "routing": {
-        "reviewers": [
-          "@deliveryhero/dps-workspace",
-          "@deliveryhero/dps-api",
-          "@deliveryhero/dps-optimization"
-        ],
-        "source": "CODEOWNERS",
-        "rulesMatched": [
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewActivity.kt",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/dps-workspace",
-              "@deliveryhero/dps-api",
-              "@deliveryhero/dps-optimization"
-            ]
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewArithmetic.kt",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/dps-workspace",
-              "@deliveryhero/dps-api",
-              "@deliveryhero/dps-optimization"
-            ]
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewAverageFee.kt",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/dps-workspace",
-              "@deliveryhero/dps-api",
-              "@deliveryhero/dps-optimization"
-            ]
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewCityDf.kt",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/dps-workspace",
-              "@deliveryhero/dps-api",
-              "@deliveryhero/dps-optimization"
-            ]
-          },
-          {
-            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/metrics/OverviewDataFreshness.kt",
-            "pattern": "*",
-            "owners": [
-              "@deliveryhero/dps-workspace",
-              "@deliveryhero/dps-api",
-              "@deliveryhero/dps-optimization"
-            ]
-          }
-        ]
-      },
-      "aiReview": {
-        "summary": "This pull request implements the core metrics engine for Configuration Overview (LOGDPA-2221). It introduces calculation facades and repository aggregations to compute daily order shares, tier shares, average delivery fees, and data freshness metrics across configuration objects. Reviewers should verify that large aggregation queries over daily component tables use index-backed range bounds to prevent query timeouts.",
-        "diagram_mermaid": "flowchart TD\nClient[\"Overview UI / API\"] --> MetricsSvc[\"OverviewMetricsService\"]\nMetricsSvc --> SumsFacade[\"OverviewComponentSumsFacade\"]\nMetricsSvc --> CountsFacade[\"OverviewOrderCountsFacade\"]\nSumsFacade --> CompDailyRepo[(\"OverviewOrderComponentDailyRepository\")]\nCountsFacade --> OrderTotalRepo[(\"OverviewOrderTotalDailyRepository\")]",
-        "blocking": [],
-        "should_fix": [
-          "Ensure BigQuery date partition filters align with local PostgreSQL daily interval queries"
-        ],
-        "nice_to_have": [
-          "Consider caching computed city-level summary ratios during peak daytime traffic"
-        ],
-        "verified": [
-          "Order share calculations clamp ratios safely and guard against divide-by-zero when order counts are 0",
-          "Repository queries enforce explicit daily window intervals to bound database memory consumption",
-          "All currency and ratio arithmetic uses BigDecimal or typed arithmetic helpers"
-        ],
-        "repo_context": {
-          "architectural_role": "Core Pricing Backend & Admin (Tier 2 Relational Ingestion & Aggregation)",
-          "em_strategic_lens": "Part of the marquee Q4 Configuration Overview initiative, unblocking real-time commercial rule visibility for operations."
-        }
-      }
-    },
-    {
       "number": 3395,
       "title": "LOGDPW-2930: reject ASAs with order-type condition in experiments",
       "author": "herogen-agent[bot]",
@@ -574,6 +575,814 @@
           },
           {
             "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentValidationServiceTest.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 3400,
+      "title": "LOGDPA-2226 storing BQ results into Postgres tables",
+      "author": "shakhan-dh",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3400",
+      "repo": "deliveryhero/logistics-dynamic-pricing",
+      "repoName": "logistics-dynamic-pricing",
+      "draft": false,
+      "createdAt": "2026-12-15T14:39:37Z",
+      "ageDays": 7.9,
+      "additions": 659,
+      "deletions": 14,
+      "totalLines": 673,
+      "fileCount": 13,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 673,
+        "fileCount": 13,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/bigquery/BqOverviewTypeMapper.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/bigquery/ConfigOverviewLoaderTask.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/bigquery/ConfigOverviewMetrics.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/bigquery/ConfigOverviewOrderQueries.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/bigquery/ConfigOverviewResultStore.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "Diff exceeds standard threshold: 673 lines changed across 13 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/dps-workspace",
+          "@deliveryhero/dps-api",
+          "@deliveryhero/dps-optimization"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/bigquery/BqOverviewTypeMapper.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/bigquery/ConfigOverviewLoaderTask.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/bigquery/ConfigOverviewMetrics.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/bigquery/ConfigOverviewOrderQueries.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/configoverview/bigquery/ConfigOverviewResultStore.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 3411,
+      "title": "LOGSUP-50463: Keep experiment comment on patches that do not carry one",
+      "author": "melhaoui-93",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3411",
+      "repo": "deliveryhero/logistics-dynamic-pricing",
+      "repoName": "logistics-dynamic-pricing",
+      "draft": false,
+      "createdAt": "2026-12-18T12:33:56Z",
+      "ageDays": 5,
+      "additions": 154,
+      "deletions": 7,
+      "totalLines": 161,
+      "fileCount": 2,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 161,
+        "fileCount": 2,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentService.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentServiceIT.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/dps-workspace",
+          "@deliveryhero/dps-api",
+          "@deliveryhero/dps-optimization"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentService.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentServiceIT.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 3413,
+      "title": "LOGDPO-2159: [BE] Real AsaProposalGenerator: build proposed ASA configurations from matches",
+      "author": "herogen-agent[bot]",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3413",
+      "repo": "deliveryhero/logistics-dynamic-pricing",
+      "repoName": "logistics-dynamic-pricing",
+      "draft": false,
+      "createdAt": "2026-12-18T14:24:42Z",
+      "ageDays": 4.9,
+      "additions": 938,
+      "deletions": 113,
+      "totalLines": 1051,
+      "fileCount": 8,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 1051,
+        "fileCount": 8,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/rollout/FixtureRolloutCollaborators.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/rollout/RealAsaProposalGenerator.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/rollout/RolloutCollaborators.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/rollout/RolloutConditions.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/rollout/RolloutPreviewService.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "Diff exceeds standard threshold: 1051 lines changed across 8 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/dps-workspace",
+          "@deliveryhero/dps-api",
+          "@deliveryhero/dps-optimization"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/rollout/FixtureRolloutCollaborators.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/rollout/RealAsaProposalGenerator.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/rollout/RolloutCollaborators.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/rollout/RolloutConditions.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/rollout/RolloutPreviewService.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 3250,
+      "title": "LOGDPA-2081: add source for bulk upload components",
+      "author": "awilkester",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3250",
+      "repo": "deliveryhero/logistics-dynamic-pricing",
+      "repoName": "logistics-dynamic-pricing",
+      "draft": false,
+      "createdAt": "2026-09-04T10:56:29Z",
+      "ageDays": 110,
+      "additions": 145,
+      "deletions": 39,
+      "totalLines": 184,
+      "fileCount": 15,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 184,
+        "fileCount": 15,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/pricing/mov/MovConfigurationControllerV2.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/pricing/traveltime/TravelTimeConfigurationControllerV2.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/pricing/mov/MovConfigurationControllerV2IT.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/pricing/traveltime/TravelTimeConfigurationControllerV2IT.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/pricing/traveltime/TravelTimeFeeConfigurationControllerIT.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/dps-workspace",
+          "@deliveryhero/dps-api",
+          "@deliveryhero/dps-optimization"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/pricing/mov/MovConfigurationControllerV2.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/pricing/traveltime/TravelTimeConfigurationControllerV2.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/pricing/mov/MovConfigurationControllerV2IT.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/pricing/traveltime/TravelTimeConfigurationControllerV2IT.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/pricing/traveltime/TravelTimeFeeConfigurationControllerIT.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 3401,
+      "title": "LOGDPW-2579: [CI Data Export] replay endpoint for running incentives",
+      "author": "herogen-agent[bot]",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3401",
+      "repo": "deliveryhero/logistics-dynamic-pricing",
+      "repoName": "logistics-dynamic-pricing",
+      "draft": false,
+      "createdAt": "2026-12-16T12:24:32Z",
+      "ageDays": 7,
+      "additions": 645,
+      "deletions": 0,
+      "totalLines": 645,
+      "fileCount": 5,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 645,
+        "fileCount": 5,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/customerincentive/CustomerIncentiveReplayController.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/customerincentive/CustomerIncentiveReplayService.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/customerincentive/CustomerIncentiveReplayServiceTest.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "common/src/main/kotlin/com/deliveryhero/dynamicpricing/repository/experiment/ExperimentRepository.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "workspace-common/src/main/kotlin/com/deliveryhero/dynamicpricing/repository/automaticassignment/VendorGroupAssignmentRepository.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "Diff exceeds standard threshold: 645 lines changed across 5 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/dps-workspace",
+          "@deliveryhero/dps-api",
+          "@deliveryhero/dps-optimization"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/customerincentive/CustomerIncentiveReplayController.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/customerincentive/CustomerIncentiveReplayService.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/customerincentive/CustomerIncentiveReplayServiceTest.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "common/src/main/kotlin/com/deliveryhero/dynamicpricing/repository/experiment/ExperimentRepository.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "workspace-common/src/main/kotlin/com/deliveryhero/dynamicpricing/repository/automaticassignment/VendorGroupAssignmentRepository.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 3399,
+      "title": "chore: move all AI context to logistics-pricing-ai-workplace",
+      "author": "awilkester",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3399",
+      "repo": "deliveryhero/logistics-dynamic-pricing",
+      "repoName": "logistics-dynamic-pricing",
+      "draft": false,
+      "createdAt": "2026-12-14T15:43:59Z",
+      "ageDays": 8.8,
+      "additions": 152,
+      "deletions": 3179,
+      "totalLines": 3331,
+      "fileCount": 30,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 3331,
+        "fileCount": 30,
+        "sensitiveCategories": [
+          "Core Pricing & Fees",
+          "Public API & Gateway"
+        ],
+        "flaggedFiles": [
+          {
+            "file": ".devhub/10-dynamic-pricing-workspace.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": ".devhub/15-dynamic-pricing-workspace.database.dh.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": ".devhub/20-dynamic-pricing-admin.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": ".devhub/20-dynamic-pricing-consumer.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": ".devhub/20-dynamic-pricing-jobs.yaml",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees, Public API & Gateway",
+          "Diff exceeds standard threshold: 3331 lines changed across 30 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/dps-workspace",
+          "@deliveryhero/dps-api",
+          "@deliveryhero/dps-optimization"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": ".ai-workplace",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": ".claude/agents/IC1.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": ".claude/agents/IC2.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": ".claude/commands/customer-area-import.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": ".claude/settings.json",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 3390,
+      "title": "LOGDPO-1848: null end_at when exporting an all-day time condition",
+      "author": "awilkester",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3390",
+      "repo": "deliveryhero/logistics-dynamic-pricing",
+      "repoName": "logistics-dynamic-pricing",
+      "draft": false,
+      "createdAt": "2026-12-03T17:49:43Z",
+      "ageDays": 19.7,
+      "additions": 96,
+      "deletions": 48,
+      "totalLines": 144,
+      "fileCount": 8,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 144,
+        "fileCount": 8,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/contracts/common/CsvImportIssueDTO.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/service/CsvExportService.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/service/CsvImportParser.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentCsvImportEndToEndIT.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentCsvPreviewControllerIT.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/dps-workspace",
+          "@deliveryhero/dps-api",
+          "@deliveryhero/dps-optimization"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/contracts/common/CsvImportIssueDTO.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/service/CsvExportService.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/service/CsvImportParser.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentCsvImportEndToEndIT.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/test/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentCsvPreviewControllerIT.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 3377,
+      "title": "Add get-salts and copy-salts endpoints for experiment salts",
+      "author": "leilaplanisi-dh",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing/pull/3377",
+      "repo": "deliveryhero/logistics-dynamic-pricing",
+      "repoName": "logistics-dynamic-pricing",
+      "draft": false,
+      "createdAt": "2026-11-30T10:17:57Z",
+      "ageDays": 23,
+      "additions": 817,
+      "deletions": 1,
+      "totalLines": 818,
+      "fileCount": 14,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 818,
+        "fileCount": 14,
+        "sensitiveCategories": [
+          "Core Pricing & Fees",
+          "Security & Auth"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentController.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentService.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentValidationService.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/FwlExperimentService.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/contracts/input/ExperimentCopySaltsRequest.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees, Security & Auth",
+          "Diff exceeds standard threshold: 818 lines changed across 14 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/dps-workspace",
+          "@deliveryhero/dps-api",
+          "@deliveryhero/dps-optimization"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentController.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentService.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentValidationService.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/FwlExperimentService.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/dps-workspace",
+              "@deliveryhero/dps-api",
+              "@deliveryhero/dps-optimization"
+            ]
+          },
+          {
+            "file": "admin/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/contracts/input/ExperimentCopySaltsRequest.kt",
             "pattern": "*",
             "owners": [
               "@deliveryhero/dps-workspace",
@@ -838,7 +1647,7 @@
       "repoName": "logistics-dynamic-pricing-api",
       "draft": true,
       "createdAt": "2026-12-04T14:18:39Z",
-      "ageDays": 18.8,
+      "ageDays": 18.9,
       "additions": 827,
       "deletions": 31,
       "totalLines": 858,
@@ -1003,6 +1812,581 @@
       "aiReview": null
     },
     {
+      "number": 489,
+      "title": "LOGDPO-2127: load selected seed scenario into local S3 at startup",
+      "author": "herogen-agent[bot]",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing-api/pull/489",
+      "repo": "deliveryhero/logistics-dynamic-pricing-api",
+      "repoName": "logistics-dynamic-pricing-api",
+      "draft": true,
+      "createdAt": "2026-12-04T12:51:37Z",
+      "ageDays": 18.9,
+      "additions": 297,
+      "deletions": 38,
+      "totalLines": 335,
+      "fileCount": 6,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 335,
+        "fileCount": 6,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/LocalS3Config.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "public/src/test/kotlin/com/deliveryhero/dynamicpricing/local/LocalS3ConfigTest.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "PR is currently marked as DRAFT"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-customer-pricing"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "README.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/build.gradle.kts",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/local-seed/README.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/LocalS3Config.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/src/test/kotlin/com/deliveryhero/dynamicpricing/local/LocalS3ConfigTest.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 488,
+      "title": "LOGDPO-2126: add local seed scenario core (registry, reader, validator, encoder)",
+      "author": "herogen-agent[bot]",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing-api/pull/488",
+      "repo": "deliveryhero/logistics-dynamic-pricing-api",
+      "repoName": "logistics-dynamic-pricing-api",
+      "draft": true,
+      "createdAt": "2026-12-04T11:19:13Z",
+      "ageDays": 19,
+      "additions": 763,
+      "deletions": 0,
+      "totalLines": 763,
+      "fileCount": 30,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 763,
+        "fileCount": 30,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedDatasetRegistry.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedScenarioEncoder.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedScenarioReader.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedScenarioValidator.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/ValidationReport.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "Diff exceeds standard threshold: 763 lines changed across 30 files",
+          "PR is currently marked as DRAFT"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-customer-pricing"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "public/build.gradle.kts",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/local-seed/scenarios/empty/README.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedDatasetRegistry.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedScenarioEncoder.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedScenarioReader.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 495,
+      "title": "LOGDPO-2131: local reseed endpoint POST /api/v1/test/store/reseed",
+      "author": "herogen-agent[bot]",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing-api/pull/495",
+      "repo": "deliveryhero/logistics-dynamic-pricing-api",
+      "repoName": "logistics-dynamic-pricing-api",
+      "draft": true,
+      "createdAt": "2026-12-07T09:25:49Z",
+      "ageDays": 16.1,
+      "additions": 218,
+      "deletions": 9,
+      "totalLines": 227,
+      "fileCount": 4,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 227,
+        "fileCount": 4,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/LocalS3Config.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/LocalSeedController.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "public/src/test/kotlin/com/deliveryhero/dynamicpricing/local/seed/LocalSeedControllerTest.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "PR is currently marked as DRAFT"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-customer-pricing"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "public/local-seed/README.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/LocalS3Config.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/LocalSeedController.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/src/test/kotlin/com/deliveryhero/dynamicpricing/local/seed/LocalSeedControllerTest.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 493,
+      "title": "LOGDPO-2130: seed scenario CLI (validate, fmt, describe, geom)",
+      "author": "herogen-agent[bot]",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing-api/pull/493",
+      "repo": "deliveryhero/logistics-dynamic-pricing-api",
+      "repoName": "logistics-dynamic-pricing-api",
+      "draft": false,
+      "createdAt": "2026-12-04T14:29:46Z",
+      "ageDays": 18.9,
+      "additions": 644,
+      "deletions": 1,
+      "totalLines": 645,
+      "fileCount": 7,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 645,
+        "fileCount": 7,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedGeom.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedScenarioCli.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedScenarioDescriber.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedScenarioFiles.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "public/src/test/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedScenarioCliTest.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "Diff exceeds standard threshold: 645 lines changed across 7 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-customer-pricing"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "public/build.gradle.kts",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/local-seed/README.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedGeom.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedScenarioCli.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/local/seed/SeedScenarioDescriber.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 460,
+      "title": "LOGDPO-1998 Couple FWL exposure logging with business log",
+      "author": "herogen-agent[bot]",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing-api/pull/460",
+      "repo": "deliveryhero/logistics-dynamic-pricing-api",
+      "repoName": "logistics-dynamic-pricing-api",
+      "draft": false,
+      "createdAt": "2026-11-10T14:46:37Z",
+      "ageDays": 42.9,
+      "additions": 792,
+      "deletions": 130,
+      "totalLines": 922,
+      "fileCount": 22,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 922,
+        "fileCount": 22,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "common/src/main/kotlin/com/deliveryhero/dynamicpricing/common/fwf/FeatureFlag.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "common/src/main/kotlin/com/deliveryhero/dynamicpricing/common/observability/ExposureSkipReason.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "common/src/main/kotlin/com/deliveryhero/dynamicpricing/common/observability/FeeEndpointMetricsCollector.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "common/src/main/kotlin/com/deliveryhero/dynamicpricing/common/pricing/configuration/PricingConfiguration.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "common/src/main/kotlin/com/deliveryhero/dynamicpricing/common/vendor/CustomerCDPData.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "Diff exceeds standard threshold: 922 lines changed across 22 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-customer-pricing",
+          "@deliveryhero/cpl-pricing-analytics"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "ai/context-extensions/customer-conditions.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "common/src/main/kotlin/com/deliveryhero/dynamicpricing/common/fwf/FeatureFlag.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "common/src/main/kotlin/com/deliveryhero/dynamicpricing/common/observability/ExposureSkipReason.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "common/src/main/kotlin/com/deliveryhero/dynamicpricing/common/observability/FeeEndpointMetricsCollector.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "common/src/main/kotlin/com/deliveryhero/dynamicpricing/common/pricing/configuration/PricingConfiguration.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 494,
+      "title": "docs: fix drift in external-dependency timeouts, caches and reload intervals",
+      "author": "awilkester",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing-api/pull/494",
+      "repo": "deliveryhero/logistics-dynamic-pricing-api",
+      "repoName": "logistics-dynamic-pricing-api",
+      "draft": false,
+      "createdAt": "2026-12-04T16:33:32Z",
+      "ageDays": 18.8,
+      "additions": 21,
+      "deletions": 20,
+      "totalLines": 41,
+      "fileCount": 2,
+      "risk": {
+        "riskLevel": "LOW",
+        "recommendation": "FAST_PATH",
+        "totalLinesChanged": 41,
+        "fileCount": 2,
+        "sensitiveCategories": [],
+        "flaggedFiles": [],
+        "reasons": [
+          "Compact diff (41 lines, 2 files) with no sensitive paths touched"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-customer-pricing"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "ai/context-extensions/high-level-information-flow.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "docs/architecture.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 459,
+      "title": "LOGDPO-2030: Evaluate every vendor vertical when allocating vertical-gated experiments",
+      "author": "Senpeng-Li",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing-api/pull/459",
+      "repo": "deliveryhero/logistics-dynamic-pricing-api",
+      "repoName": "logistics-dynamic-pricing-api",
+      "draft": false,
+      "createdAt": "2026-11-10T11:40:08Z",
+      "ageDays": 43,
+      "additions": 291,
+      "deletions": 8,
+      "totalLines": 299,
+      "fileCount": 5,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 299,
+        "fileCount": 5,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentAllocationFacade.kt",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "public/src/test/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentAllocationFacadeTest.kt",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-customer-pricing"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "ai/context-extensions/INDEX.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "ai/context-extensions/experiment-exposure-empty-components.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "ai/context-extensions/experiment-vertical-parents.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/src/main/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentAllocationFacade.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          },
+          {
+            "file": "public/src/test/kotlin/com/deliveryhero/dynamicpricing/experiment/ExperimentAllocationFacadeTest.kt",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
       "number": 1584,
       "title": "build(deps): bump papaparse from 5.4.1 to 5.7.1",
       "author": "dependabot[bot]",
@@ -1011,7 +2395,7 @@
       "repoName": "logistics-dynamic-pricing-dashboard",
       "draft": false,
       "createdAt": "2026-12-21T19:27:04Z",
-      "ageDays": 1.6,
+      "ageDays": 1.7,
       "additions": 5,
       "deletions": 5,
       "totalLines": 10,
@@ -1102,7 +2486,7 @@
       "repoName": "logistics-dynamic-pricing-dashboard",
       "draft": false,
       "createdAt": "2026-12-21T14:20:06Z",
-      "ageDays": 1.8,
+      "ageDays": 1.9,
       "additions": 95,
       "deletions": 10,
       "totalLines": 105,
@@ -1165,7 +2549,7 @@
       "repoName": "logistics-dynamic-pricing-dashboard",
       "draft": false,
       "createdAt": "2026-11-24T10:03:52Z",
-      "ageDays": 29,
+      "ageDays": 29.1,
       "additions": 3160,
       "deletions": 1032,
       "totalLines": 4192,
@@ -1235,7 +2619,7 @@
       "repoName": "logistics-dynamic-pricing-dashboard",
       "draft": false,
       "createdAt": "2026-12-14T09:53:48Z",
-      "ageDays": 9,
+      "ageDays": 9.1,
       "additions": 3049,
       "deletions": 1107,
       "totalLines": 4156,
@@ -1295,6 +2679,298 @@
           },
           {
             "file": "src/components/ImportedPresetsPopover/vgf/VgfPresetsPopover.tsx",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 1573,
+      "title": "fix(LOGDPO-1848): auto-expand the form's variant set on CSV import",
+      "author": "awilkester",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing-dashboard/pull/1573",
+      "repo": "deliveryhero/logistics-dynamic-pricing-dashboard",
+      "repoName": "logistics-dynamic-pricing-dashboard",
+      "draft": false,
+      "createdAt": "2026-12-03T18:08:05Z",
+      "ageDays": 19.7,
+      "additions": 1104,
+      "deletions": 149,
+      "totalLines": 1253,
+      "fileCount": 30,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 1253,
+        "fileCount": 30,
+        "sensitiveCategories": [],
+        "flaggedFiles": [],
+        "reasons": [
+          "Diff exceeds standard threshold: 1253 lines changed across 30 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-pricing-frontend"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "src/components/DataGridTable/QuickSearchToolBar/index.tsx",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": "src/components/DataGridTable/index.tsx",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": "src/components/DataGridTable/tests/index.test.tsx",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": "src/mocks/csv-preview.ts",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": "src/pages/Experiments/CreateExperiment/ImportTargetGroups/Csv/CsvImportButton.tsx",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 1582,
+      "title": "fix(LOGDPA-2219): update select-all confirmation prompt design",
+      "author": "herogen-agent[bot]",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing-dashboard/pull/1582",
+      "repo": "deliveryhero/logistics-dynamic-pricing-dashboard",
+      "repoName": "logistics-dynamic-pricing-dashboard",
+      "draft": true,
+      "createdAt": "2026-12-17T07:35:05Z",
+      "ageDays": 6.2,
+      "additions": 17,
+      "deletions": 7,
+      "totalLines": 24,
+      "fileCount": 3,
+      "risk": {
+        "riskLevel": "LOW",
+        "recommendation": "FAST_PATH",
+        "totalLinesChanged": 24,
+        "fileCount": 3,
+        "sensitiveCategories": [],
+        "flaggedFiles": [],
+        "reasons": [
+          "PR is currently marked as DRAFT",
+          "Compact diff (24 lines, 3 files) with no sensitive paths touched"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-pricing-frontend"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "src/components/ChipMultiSelect/tests/ChipMultiSelect.test.tsx",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": "src/components/ConfirmationDialog/index.tsx",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": "src/components/ConfirmationDialog/tests/ConfirmationDialog.test.tsx",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 1579,
+      "title": "chore(NOREF): keep only the AGENTS.md pointer, move AI context to the workplace repo",
+      "author": "awilkester",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing-dashboard/pull/1579",
+      "repo": "deliveryhero/logistics-dynamic-pricing-dashboard",
+      "repoName": "logistics-dynamic-pricing-dashboard",
+      "draft": false,
+      "createdAt": "2026-12-14T21:07:34Z",
+      "ageDays": 8.6,
+      "additions": 1,
+      "deletions": 5415,
+      "totalLines": 5416,
+      "fileCount": 30,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 5416,
+        "fileCount": 30,
+        "sensitiveCategories": [
+          "Security & Auth",
+          "Database & Schema"
+        ],
+        "flaggedFiles": [
+          {
+            "file": ".agents/skills/test-authoring/CHANGELOG.md",
+            "category": "Security & Auth"
+          },
+          {
+            "file": ".agents/skills/test-authoring/README.md",
+            "category": "Security & Auth"
+          },
+          {
+            "file": ".agents/skills/test-authoring/SKILL.md",
+            "category": "Security & Auth"
+          },
+          {
+            "file": ".agents/skills/test-authoring/references/authoring-patterns.md",
+            "category": "Security & Auth"
+          },
+          {
+            "file": ".agents/skills/test-authoring/references/blocker-families.md",
+            "category": "Security & Auth"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Security & Auth, Database & Schema",
+          "Diff exceeds standard threshold: 5416 lines changed across 30 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-pricing-frontend"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": ".agents/AGENTS.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": ".agents/rules/git-workflow.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": ".agents/rules/no-suppression.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": ".agents/rules/security.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": ".agents/rules/typecheck.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 1531,
+      "title": "refactor(LOGDPO-2050): make AutomaticAssignmentForm prop-driven so it can be reused without writing",
+      "author": "herogen-agent[bot]",
+      "url": "https://github.com/deliveryhero/logistics-dynamic-pricing-dashboard/pull/1531",
+      "repo": "deliveryhero/logistics-dynamic-pricing-dashboard",
+      "repoName": "logistics-dynamic-pricing-dashboard",
+      "draft": false,
+      "createdAt": "2026-11-16T06:34:11Z",
+      "ageDays": 37.2,
+      "additions": 494,
+      "deletions": 108,
+      "totalLines": 602,
+      "fileCount": 5,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 602,
+        "fileCount": 5,
+        "sensitiveCategories": [],
+        "flaggedFiles": [],
+        "reasons": [
+          "Diff exceeds standard threshold: 602 lines changed across 5 files"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-pricing-frontend"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "ai/context-extensions/asa-form-and-tiers.md",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": "src/pages/AutomaticAssignments/form.tsx",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": "src/pages/AutomaticAssignments/tests/editor.embedded.test.tsx",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": "src/pages/AutomaticAssignments/tests/utilities.proposalPresetState.test.ts",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-pricing-frontend"
+            ]
+          },
+          {
+            "file": "src/pages/AutomaticAssignments/utilities.ts",
             "pattern": "*",
             "owners": [
               "@deliveryhero/log-pricing-frontend"
@@ -1437,7 +3113,7 @@
       "repoName": "logistics-dynamic-pricing-optimization-dashboard",
       "draft": false,
       "createdAt": "2024-06-11T02:09:36Z",
-      "ageDays": 925.3,
+      "ageDays": 925.4,
       "additions": 3,
       "deletions": 3,
       "totalLines": 6,
@@ -1479,7 +3155,7 @@
       "repoName": "logistics-dynamic-pricing-optimization-dashboard",
       "draft": false,
       "createdAt": "2024-05-31T13:46:32Z",
-      "ageDays": 935.8,
+      "ageDays": 935.9,
       "additions": 3,
       "deletions": 3,
       "totalLines": 6,
@@ -1563,7 +3239,7 @@
       "repoName": "logistics-dynamic-pricing-analytics",
       "draft": false,
       "createdAt": "2026-12-18T08:59:12Z",
-      "ageDays": 5,
+      "ageDays": 5.1,
       "additions": 36,
       "deletions": 147,
       "totalLines": 183,
@@ -1597,7 +3273,7 @@
       "repoName": "logistics-dynamic-pricing-analytics",
       "draft": false,
       "createdAt": "2026-12-18T08:57:17Z",
-      "ageDays": 5,
+      "ageDays": 5.1,
       "additions": 85,
       "deletions": 6220,
       "totalLines": 6305,
@@ -1651,7 +3327,7 @@
       "repoName": "central-dynamic-pricing-model",
       "draft": true,
       "createdAt": "2026-07-21T07:11:19Z",
-      "ageDays": 155.1,
+      "ageDays": 155.2,
       "additions": 4340,
       "deletions": 53,
       "totalLines": 4393,
@@ -1748,7 +3424,7 @@
       "repoName": "central-dynamic-pricing-model",
       "draft": true,
       "createdAt": "2026-12-02T11:40:09Z",
-      "ageDays": 20.9,
+      "ageDays": 21,
       "additions": 41,
       "deletions": 9,
       "totalLines": 50,
@@ -1844,7 +3520,7 @@
       "repoName": "central-dynamic-pricing-model",
       "draft": true,
       "createdAt": "2026-11-09T14:50:44Z",
-      "ageDays": 43.8,
+      "ageDays": 43.9,
       "additions": 516,
       "deletions": 31,
       "totalLines": 547,
@@ -1941,7 +3617,7 @@
       "repoName": "central-dynamic-pricing-model",
       "draft": true,
       "createdAt": "2026-11-17T12:25:07Z",
-      "ageDays": 35.9,
+      "ageDays": 36,
       "additions": 42,
       "deletions": 539,
       "totalLines": 581,
@@ -2036,7 +3712,7 @@
       "repoName": "central-dynamic-pricing-model",
       "draft": false,
       "createdAt": "2026-10-28T09:38:53Z",
-      "ageDays": 56,
+      "ageDays": 56.1,
       "additions": 16,
       "deletions": 12,
       "totalLines": 28,
@@ -2067,6 +3743,498 @@
         "rulesMatched": [
           {
             "file": "notebooks/dynamic_pricing_from_json.ipynb",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 167,
+      "title": "feat: use local currency in pipeline",
+      "author": "LGonzalezGomez",
+      "url": "https://github.com/deliveryhero/central-dynamic-pricing-model/pull/167",
+      "repo": "deliveryhero/central-dynamic-pricing-model",
+      "repoName": "central-dynamic-pricing-model",
+      "draft": true,
+      "createdAt": "2026-08-24T14:48:47Z",
+      "ageDays": 120.9,
+      "additions": 79,
+      "deletions": 24,
+      "totalLines": 103,
+      "fileCount": 7,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 103,
+        "fileCount": 7,
+        "sensitiveCategories": [
+          "Core Pricing & Fees",
+          "Database & Schema"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "src/dynamic_pricing/pipeline/cm_estimation/cm_target_selector.py",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "src/dynamic_pricing/pipeline/plots/common_analysis.py",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "src/dynamic_pricing/pipeline/plots/results.py",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "src/dynamic_pricing/queries/data/orders.sql",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "src/dynamic_pricing/queries/data/orders.sql",
+            "category": "Database & Schema"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees, Database & Schema",
+          "PR is currently marked as DRAFT"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/algorithmic-pricing-ds"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "src/dynamic_pricing/pipeline/cm_estimation/cm_target_selector.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "src/dynamic_pricing/pipeline/plots/common_analysis.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "src/dynamic_pricing/pipeline/plots/results.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "src/dynamic_pricing/queries/data/orders.sql",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "src/dynamic_pricing/queries/data_central/orders.sql",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 143,
+      "title": "Fix pareto plot axis range",
+      "author": "LGonzalezGomez",
+      "url": "https://github.com/deliveryhero/central-dynamic-pricing-model/pull/143",
+      "repo": "deliveryhero/central-dynamic-pricing-model",
+      "repoName": "central-dynamic-pricing-model",
+      "draft": false,
+      "createdAt": "2026-07-08T12:11:12Z",
+      "ageDays": 168,
+      "additions": 260,
+      "deletions": 12,
+      "totalLines": 272,
+      "fileCount": 3,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 272,
+        "fileCount": 3,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "src/dynamic_pricing/pipeline/plots/common_analysis.py",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/algorithmic-pricing-ds"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "src/dynamic_pricing/pipeline/plots/common_analysis.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "tests/test_pipeline/test_plots/__init__.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "tests/test_pipeline/test_plots/test_common_analysis.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 136,
+      "title": "Fix cleanup branches",
+      "author": "LGonzalezGomez",
+      "url": "https://github.com/deliveryhero/central-dynamic-pricing-model/pull/136",
+      "repo": "deliveryhero/central-dynamic-pricing-model",
+      "repoName": "central-dynamic-pricing-model",
+      "draft": true,
+      "createdAt": "2026-07-03T11:50:18Z",
+      "ageDays": 173,
+      "additions": 2,
+      "deletions": 0,
+      "totalLines": 2,
+      "fileCount": 1,
+      "risk": {
+        "riskLevel": "LOW",
+        "recommendation": "FAST_PATH",
+        "totalLinesChanged": 2,
+        "fileCount": 1,
+        "sensitiveCategories": [],
+        "flaggedFiles": [],
+        "reasons": [
+          "PR is currently marked as DRAFT",
+          "Compact diff (2 lines, 1 files) with no sensitive paths touched"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/algorithmic-pricing-ds"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": ".drone.yml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 56,
+      "title": "[NOREF] Pipeline randomness fixes",
+      "author": "joycewamwea",
+      "url": "https://github.com/deliveryhero/central-dynamic-pricing-model/pull/56",
+      "repo": "deliveryhero/central-dynamic-pricing-model",
+      "repoName": "central-dynamic-pricing-model",
+      "draft": true,
+      "createdAt": "2026-04-08T10:33:35Z",
+      "ageDays": 259,
+      "additions": 96,
+      "deletions": 51,
+      "totalLines": 147,
+      "fileCount": 12,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 147,
+        "fileCount": 12,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "src/dynamic_pricing/data_classes/sensitivity_data.py",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "src/dynamic_pricing/ml_models/builder/model_builder.py",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "src/dynamic_pricing/ml_models/cupac/cupac_pipeline.py",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "src/dynamic_pricing/ml_models/encoders/average.py",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "src/dynamic_pricing/ml_models/encoders/target.py",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "PR is currently marked as DRAFT"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/algorithmic-pricing-ds"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "src/dynamic_pricing/data_classes/sensitivity_data.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "src/dynamic_pricing/ml_models/builder/model_builder.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "src/dynamic_pricing/ml_models/cupac/cupac_pipeline.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "src/dynamic_pricing/ml_models/encoders/average.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "src/dynamic_pricing/ml_models/encoders/target.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 108,
+      "title": "feat: center cupac predictions to improve readability of coefficients",
+      "author": "LGonzalezGomez",
+      "url": "https://github.com/deliveryhero/central-dynamic-pricing-model/pull/108",
+      "repo": "deliveryhero/central-dynamic-pricing-model",
+      "repoName": "central-dynamic-pricing-model",
+      "draft": true,
+      "createdAt": "2026-06-02T05:38:13Z",
+      "ageDays": 204.2,
+      "additions": 20,
+      "deletions": 17,
+      "totalLines": 37,
+      "fileCount": 2,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 37,
+        "fileCount": 2,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "src/dynamic_pricing/ml_models/model_factory.py",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "src/dynamic_pricing/pipeline/data_processing/data_orchestrator.py",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "PR is currently marked as DRAFT"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/algorithmic-pricing-ds"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "src/dynamic_pricing/ml_models/model_factory.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "src/dynamic_pricing/pipeline/data_processing/data_orchestrator.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 79,
+      "title": "tmp-do-not-merge: optimization bias approaches testing",
+      "author": "LGonzalezGomez",
+      "url": "https://github.com/deliveryhero/central-dynamic-pricing-model/pull/79",
+      "repo": "deliveryhero/central-dynamic-pricing-model",
+      "repoName": "central-dynamic-pricing-model",
+      "draft": true,
+      "createdAt": "2026-04-30T05:13:11Z",
+      "ageDays": 237.3,
+      "additions": 1076,
+      "deletions": 10,
+      "totalLines": 1086,
+      "fileCount": 5,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 1086,
+        "fileCount": 5,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "src/dynamic_pricing/pipeline/dynamic_pricing/main_pipeline.py",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "src/dynamic_pricing/pipeline/output_handlers/local_file_manager.py",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "src/dynamic_pricing/pipeline/pareto_generation/optimization_bias_estimator.py",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees",
+          "Diff exceeds standard threshold: 1086 lines changed across 5 files",
+          "PR is currently marked as DRAFT"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/algorithmic-pricing-ds"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "flows/cross_val_pareto_validation.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "flows/mc_pareto_correction.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "src/dynamic_pricing/pipeline/dynamic_pricing/main_pipeline.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "src/dynamic_pricing/pipeline/output_handlers/local_file_manager.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          },
+          {
+            "file": "src/dynamic_pricing/pipeline/pareto_generation/optimization_bias_estimator.py",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/algorithmic-pricing-ds"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 55,
+      "title": "chore: add .env.template file",
+      "author": "viktoria-gagua",
+      "url": "https://github.com/deliveryhero/central-dynamic-pricing-model/pull/55",
+      "repo": "deliveryhero/central-dynamic-pricing-model",
+      "repoName": "central-dynamic-pricing-model",
+      "draft": false,
+      "createdAt": "2026-04-08T09:19:46Z",
+      "ageDays": 259.1,
+      "additions": 7,
+      "deletions": 0,
+      "totalLines": 7,
+      "fileCount": 1,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 7,
+        "fileCount": 1,
+        "sensitiveCategories": [
+          "Security & Auth"
+        ],
+        "flaggedFiles": [
+          {
+            "file": ".env.template",
+            "category": "Security & Auth"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Security & Auth"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/algorithmic-pricing-ds"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": ".env.template",
             "pattern": "*",
             "owners": [
               "@deliveryhero/algorithmic-pricing-ds"
@@ -2185,7 +4353,7 @@
       "repoName": "logistics-kubernetes",
       "draft": false,
       "createdAt": "2026-11-09T09:39:09Z",
-      "ageDays": 44,
+      "ageDays": 44.1,
       "additions": 0,
       "deletions": 646,
       "totalLines": 646,
@@ -2286,7 +4454,7 @@
       "repoName": "logistics-kubernetes",
       "draft": false,
       "createdAt": "2026-10-08T09:21:55Z",
-      "ageDays": 76,
+      "ageDays": 76.1,
       "additions": 117,
       "deletions": 10,
       "totalLines": 127,
@@ -2386,7 +4554,7 @@
       "repoName": "logistics-kubernetes",
       "draft": false,
       "createdAt": "2026-08-26T09:56:35Z",
-      "ageDays": 119,
+      "ageDays": 119.1,
       "additions": 8,
       "deletions": 4,
       "totalLines": 12,
@@ -2473,7 +4641,7 @@
       "repoName": "logistics-kubernetes",
       "draft": false,
       "createdAt": "2026-09-01T09:18:57Z",
-      "ageDays": 113,
+      "ageDays": 113.1,
       "additions": 7,
       "deletions": 7,
       "totalLines": 14,
@@ -2572,7 +4740,7 @@
       "repoName": "logistics-alerts",
       "draft": true,
       "createdAt": "2026-10-24T16:07:57Z",
-      "ageDays": 59.7,
+      "ageDays": 59.8,
       "additions": 240,
       "deletions": 0,
       "totalLines": 240,
@@ -2719,7 +4887,7 @@
       "repoName": "logistics-alerts",
       "draft": false,
       "createdAt": "2026-10-02T07:31:53Z",
-      "ageDays": 82.1,
+      "ageDays": 82.2,
       "additions": 417,
       "deletions": 117,
       "totalLines": 534,
@@ -2814,7 +4982,7 @@
       "repoName": "logistics-alerts",
       "draft": false,
       "createdAt": "2026-07-31T14:29:13Z",
-      "ageDays": 144.8,
+      "ageDays": 144.9,
       "additions": 0,
       "deletions": 32,
       "totalLines": 32,
@@ -2897,6 +5065,368 @@
             "pattern": "logging-alerts/dynamic-pricing-api.yaml",
             "owners": [
               "@deliveryhero/log-customer-pricing"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 4677,
+      "title": "LOGDPA-1604: CDP alert on incorrect attribute",
+      "author": "syoun602",
+      "url": "https://github.com/deliveryhero/logistics-alerts/pull/4677",
+      "repo": "deliveryhero/logistics-alerts",
+      "repoName": "logistics-alerts",
+      "draft": false,
+      "createdAt": "2026-05-15T08:49:51Z",
+      "ageDays": 222.1,
+      "additions": 15,
+      "deletions": 1,
+      "totalLines": 16,
+      "fileCount": 1,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 16,
+        "fileCount": 1,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "logging-alerts/dynamic-pricing-api.yaml",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-customer-pricing"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "logging-alerts/dynamic-pricing-api.yaml",
+            "pattern": "logging-alerts/dynamic-pricing-api.yaml",
+            "owners": [
+              "@deliveryhero/log-customer-pricing"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 4905,
+      "title": "feat(LOGP-3576): add critical alerts for DPS scaling failures",
+      "author": "poonambadgujar-dh",
+      "url": "https://github.com/deliveryhero/logistics-alerts/pull/4905",
+      "repo": "deliveryhero/logistics-alerts",
+      "repoName": "logistics-alerts",
+      "draft": false,
+      "createdAt": "2026-06-11T13:29:01Z",
+      "ageDays": 194.9,
+      "additions": 296,
+      "deletions": 1,
+      "totalLines": 297,
+      "fileCount": 4,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 297,
+        "fileCount": 4,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/dynamic-pricing-service.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/tests/dynamic-pricing-service.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "prometheus/dynamic-pricing-workspace/kubernetes.yaml",
+            "category": "Core Pricing & Fees"
+          },
+          {
+            "file": "prometheus/dynamic-pricing-workspace/tests/kubernetes.yaml",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-foundation-sys",
+          "@deliveryhero/dp-serviceops",
+          "@deliveryhero/dh-logistics"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/dynamic-pricing-service.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
+            ]
+          },
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/tests/dynamic-pricing-service.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
+            ]
+          },
+          {
+            "file": "prometheus/dynamic-pricing-workspace/kubernetes.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
+            ]
+          },
+          {
+            "file": "prometheus/dynamic-pricing-workspace/tests/kubernetes.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 4789,
+      "title": "changed the uptime alert to be fired if the problem is not resolved f…",
+      "author": "dakdao",
+      "url": "https://github.com/deliveryhero/logistics-alerts/pull/4789",
+      "repo": "deliveryhero/logistics-alerts",
+      "repoName": "logistics-alerts",
+      "draft": false,
+      "createdAt": "2026-06-08T15:50:48Z",
+      "ageDays": 197.8,
+      "additions": 3,
+      "deletions": 3,
+      "totalLines": 6,
+      "fileCount": 2,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 6,
+        "fileCount": 2,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/uptime.yaml",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-foundation-sys",
+          "@deliveryhero/dp-serviceops",
+          "@deliveryhero/dh-logistics"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/uptime.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
+            ]
+          },
+          {
+            "file": "prometheus/vendor-generic/uptime.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 4723,
+      "title": "Update (API) No healthy host found for ELB alert",
+      "author": "dahyeong-dh",
+      "url": "https://github.com/deliveryhero/logistics-alerts/pull/4723",
+      "repo": "deliveryhero/logistics-alerts",
+      "repoName": "logistics-alerts",
+      "draft": false,
+      "createdAt": "2026-05-28T09:59:58Z",
+      "ageDays": 209.1,
+      "additions": 1,
+      "deletions": 1,
+      "totalLines": 2,
+      "fileCount": 1,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 2,
+        "fileCount": 1,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "prometheus/dynamic-pricing-workspace/api_elb.yaml",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-foundation-sys",
+          "@deliveryhero/dp-serviceops",
+          "@deliveryhero/dh-logistics"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "prometheus/dynamic-pricing-workspace/api_elb.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 4187,
+      "title": "convert lower threshold alert to Warning",
+      "author": "mohsen-jahanshahi",
+      "url": "https://github.com/deliveryhero/logistics-alerts/pull/4187",
+      "repo": "deliveryhero/logistics-alerts",
+      "repoName": "logistics-alerts",
+      "draft": false,
+      "createdAt": "2026-01-23T09:47:39Z",
+      "ageDays": 334.1,
+      "additions": 4,
+      "deletions": 4,
+      "totalLines": 8,
+      "fileCount": 1,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 8,
+        "fileCount": 1,
+        "sensitiveCategories": [
+          "Public API & Gateway"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "prometheus/logistics-customer-backend-chapter/customer-ingress-dps-only.yaml",
+            "category": "Public API & Gateway"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Public API & Gateway"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-foundation-sys",
+          "@deliveryhero/dp-serviceops",
+          "@deliveryhero/dh-logistics"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "prometheus/logistics-customer-backend-chapter/customer-ingress-dps-only.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
+            ]
+          }
+        ]
+      },
+      "aiReview": null
+    },
+    {
+      "number": 3811,
+      "title": "DPS Alert for DF has updated",
+      "author": "dakdao",
+      "url": "https://github.com/deliveryhero/logistics-alerts/pull/3811",
+      "repo": "deliveryhero/logistics-alerts",
+      "repoName": "logistics-alerts",
+      "draft": false,
+      "createdAt": "2025-10-16T10:16:28Z",
+      "ageDays": 433,
+      "additions": 40,
+      "deletions": 10,
+      "totalLines": 50,
+      "fileCount": 1,
+      "risk": {
+        "riskLevel": "HIGH",
+        "recommendation": "ESCALATE_HUMAN",
+        "totalLinesChanged": 50,
+        "fileCount": 1,
+        "sensitiveCategories": [
+          "Core Pricing & Fees"
+        ],
+        "flaggedFiles": [
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/dynamic-pricing-service.yaml",
+            "category": "Core Pricing & Fees"
+          }
+        ],
+        "reasons": [
+          "Touches sensitive path(s): Core Pricing & Fees"
+        ]
+      },
+      "routing": {
+        "reviewers": [
+          "@deliveryhero/log-foundation-sys",
+          "@deliveryhero/dp-serviceops",
+          "@deliveryhero/dh-logistics"
+        ],
+        "source": "CODEOWNERS",
+        "rulesMatched": [
+          {
+            "file": "prometheus/dynamic-pricing-orchestration/dynamic-pricing-service.yaml",
+            "pattern": "*",
+            "owners": [
+              "@deliveryhero/log-foundation-sys",
+              "@deliveryhero/dp-serviceops",
+              "@deliveryhero/dh-logistics"
             ]
           }
         ]

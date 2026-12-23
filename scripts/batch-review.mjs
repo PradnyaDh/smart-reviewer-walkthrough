@@ -36,7 +36,7 @@ export const DEFAULT_PRICING_REPOS = [
 function parseArgs(argv) {
   const args = {
     state: "open",
-    limit: 10,
+    limit: 50,
     fullAi: false,
     metrics: false,
     web: false,
@@ -525,7 +525,7 @@ async function main() {
             octokit,
             repoTargets,
             state: "open",
-            limit,
+            limit: 50,
             fullAi: false,
             model,
           });
