@@ -7432,6 +7432,12 @@
       const tagClass = pr.risk.riskLevel === 'HIGH' ? 'tag-danger' : (pr.risk.riskLevel === 'MEDIUM' ? 'tag-warning' : 'tag-success');
       const repoDisplay = pr.repoName || (pr.repo ? pr.repo.split('/')[1] : 'pricing');
 
+      const ageBadge = (pr.ageDays > 5)
+        ? `<span class="tag tag-danger" style="font-weight:700; font-family:var(--font-mono);">🚨 ${pr.ageDays}d</span>`
+        : ((pr.ageDays >= 2)
+          ? `<span class="tag tag-warning" style="font-weight:700; font-family:var(--font-mono);">⏳ ${pr.ageDays}d</span>`
+          : `<span class="tag tag-success" style="font-weight:700; font-family:var(--font-mono);">⚡ ${pr.ageDays}d</span>`);
+
       div.innerHTML = `
         <div class="card-top">
           <div class="pr-num-badge">
@@ -7444,6 +7450,7 @@
         </div>
         <div class="card-title">${escapeHtml(pr.title)}</div>
         <div class="card-tags">
+          ${ageBadge}
           <span class="tag tag-muted">±${pr.totalLines} lines (${pr.fileCount}f)</span>
           ${sensitiveTags}
         </div>
