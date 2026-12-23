@@ -814,7 +814,7 @@
         <option value="all">🌐 All Repositories</option>
       </select>
       <select class="repo-pill" id="jiraFilter" onchange="renderDashboard()">
-        <option value="all">🎫 All Jira Tickets</option>
+        <option value="all">🎫 All Projects</option>
       </select>
     </div>
     
@@ -4087,26 +4087,30 @@
         }
       }
 
-      // Populate Jira filter dropdown
+      // Populate Jira Project filter dropdown (LOGDPA, LOGDPO, LOGDPW, LOGSUP, Other)
       const jiraFilter = document.getElementById('jiraFilter');
       if (jiraFilter) {
-        const jiraKeysMap = {};
+        const allowedProjects = ['LOGDPA', 'LOGDPO', 'LOGDPW', 'LOGSUP'];
+        const projectCounts = {
+          'LOGDPA': 0,
+          'LOGDPO': 0,
+          'LOGDPW': 0,
+          'LOGSUP': 0,
+          'Other': 0
+        };
+
         PR_DATA.forEach(p => {
-          const key = extractJiraKey(p.title) || 'NOREF';
-          jiraKeysMap[key] = (jiraKeysMap[key] || 0) + 1;
+          const key = extractJiraKey(p.title);
+          const prefix = key ? key.split('-')[0].toUpperCase() : 'Other';
+          const proj = allowedProjects.includes(prefix) ? prefix : 'Other';
+          projectCounts[proj] = (projectCounts[proj] || 0) + 1;
         });
 
-        const sortedKeys = Object.keys(jiraKeysMap).sort((a, b) => {
-          if (a === 'NOREF') return 1;
-          if (b === 'NOREF') return -1;
-          return a.localeCompare(b);
+        let opts = `<option value="all">🎫 All Projects (${PR_DATA.length})</option>`;
+        allowedProjects.forEach(proj => {
+          opts += `<option value="${proj}">${proj} (${projectCounts[proj]})</option>`;
         });
-
-        let opts = `<option value="all">🎫 All Jira Tickets (${PR_DATA.length})</option>`;
-        sortedKeys.forEach(k => {
-          const label = k === 'NOREF' ? 'Non-Jira / Chores' : k;
-          opts += `<option value="${k}">${label} (${jiraKeysMap[k]})</option>`;
-        });
+        opts += `<option value="Other">Other (${projectCounts['Other']})</option>`;
         jiraFilter.innerHTML = opts;
       }
 
@@ -4122,8 +4126,11 @@
         const matchesRepo = (repoSel === 'all') || (p.repo === repoSel) || (p.repoName === repoSel);
         if (!matchesRepo) return false;
 
-        const prJira = extractJiraKey(p.title) || 'NOREF';
-        const matchesJira = (jiraSel === 'all') || (prJira === jiraSel);
+        const key = extractJiraKey(p.title);
+        const prefix = key ? key.split('-')[0].toUpperCase() : 'Other';
+        const allowedProjects = ['LOGDPA', 'LOGDPO', 'LOGDPW', 'LOGSUP'];
+        const prProj = allowedProjects.includes(prefix) ? prefix : 'Other';
+        const matchesJira = (jiraSel === 'all') || (prProj === jiraSel);
         if (!matchesJira) return false;
 
         return p.title.toLowerCase().includes(q) ||
