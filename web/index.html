@@ -433,6 +433,73 @@
     /* ==========================================================================
        Kanban Board & Swimlanes
        ========================================================================== */
+    
+    /* Team Tabs Navigation */
+    .team-tabs-container {
+      padding: 0 2rem 1.25rem;
+      display: flex;
+    }
+
+    .team-tabs-nav {
+      display: inline-flex;
+      background: var(--bg-alt);
+      padding: 0.35rem;
+      border-radius: 12px;
+      border: 1px solid var(--surface-border);
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .team-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      font-size: 0.825rem;
+      font-weight: 700;
+      font-family: var(--font);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.15s ease;
+    }
+
+    .team-tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    [data-theme="dark"] .team-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .team-tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      border-color: var(--surface-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .team-tab-badge {
+      background: var(--bg-alt);
+      color: var(--text-muted);
+      padding: 0.12rem 0.45rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      border: 1px solid var(--surface-border);
+    }
+
+    .team-tab-btn.active .team-tab-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
     .board-container {
       padding: 0 2rem 2.5rem;
       flex: 1;
@@ -443,7 +510,74 @@
     }
 
     @media (max-width: 1100px) {
-      .board-container { grid-template-columns: 1fr; }
+      
+    /* Team Tabs Navigation */
+    .team-tabs-container {
+      padding: 0 2rem 1.25rem;
+      display: flex;
+    }
+
+    .team-tabs-nav {
+      display: inline-flex;
+      background: var(--bg-alt);
+      padding: 0.35rem;
+      border-radius: 12px;
+      border: 1px solid var(--surface-border);
+      gap: 0.35rem;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .team-tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      font-size: 0.825rem;
+      font-weight: 700;
+      font-family: var(--font);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.15s ease;
+    }
+
+    .team-tab-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    [data-theme="dark"] .team-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .team-tab-btn.active {
+      background: var(--surface);
+      color: var(--primary);
+      border-color: var(--surface-border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .team-tab-badge {
+      background: var(--bg-alt);
+      color: var(--text-muted);
+      padding: 0.12rem 0.45rem;
+      border-radius: 9999px;
+      font-size: 0.72rem;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      border: 1px solid var(--surface-border);
+    }
+
+    .team-tab-btn.active .team-tab-badge {
+      background: var(--primary-light);
+      color: var(--primary);
+      border-color: var(--primary-border);
+    }
+
+    .board-container { grid-template-columns: 1fr; }
     }
 
     .swimlane {
@@ -813,6 +947,13 @@
       <select class="repo-pill" id="repoFilter" onchange="renderDashboard()">
         <option value="all">🌐 All Repositories</option>
       </select>
+      <select class="repo-pill" id="teamFilter" onchange="selectTeam(this.value)">
+        <option value="all">👥 All Teams</option>
+        <option value="mechanisms">⚙️ Mechanisms</option>
+        <option value="subscribers">🎟️ Subscribers</option>
+        <option value="algo">🧪 Algo & Experiments</option>
+        <option value="other">🌐 Other</option>
+      </select>
       <select class="repo-pill" id="jiraFilter" onchange="renderDashboard()">
         <option value="all">🎫 All Projects</option>
       </select>
@@ -899,6 +1040,27 @@
     </div>
     <div class="controls-meta" id="controlsMeta">
       Showing all PRs across repositories
+    </div>
+  </div>
+
+  <!-- Team Tabs Navigation -->
+  <div class="team-tabs-container">
+    <div class="team-tabs-nav">
+      <button class="team-tab-btn active" data-team="all" onclick="selectTeam('all')">
+        🏢 All Teams <span class="team-tab-badge" id="tabCountAll">0</span>
+      </button>
+      <button class="team-tab-btn" data-team="mechanisms" onclick="selectTeam('mechanisms')">
+        ⚙️ Mechanisms <span class="team-tab-badge" id="tabCountMech">0</span>
+      </button>
+      <button class="team-tab-btn" data-team="subscribers" onclick="selectTeam('subscribers')">
+        🎟️ Subscribers <span class="team-tab-badge" id="tabCountSub">0</span>
+      </button>
+      <button class="team-tab-btn" data-team="algo" onclick="selectTeam('algo')">
+        🧪 Algo & Experiments <span class="team-tab-badge" id="tabCountAlgo">0</span>
+      </button>
+      <button class="team-tab-btn" data-team="other" onclick="selectTeam('other')">
+        🌐 Other <span class="team-tab-badge" id="tabCountOther">0</span>
+      </button>
     </div>
   </div>
 
@@ -6983,6 +7145,61 @@
     let PR_DATA = (typeof EMBEDDED_DATA !== 'undefined' && EMBEDDED_DATA.prs) ? EMBEDDED_DATA.prs : [];
     let METRICS_DATA = (typeof EMBEDDED_DATA !== 'undefined' && EMBEDDED_DATA.metrics) ? EMBEDDED_DATA.metrics : null;
 
+        // Team Classification & Filtering
+    const MECH_AUTHORS = new Set(['dahyeong-dh', 'shakhan-dh', 'dakdao', 'jhayk', 'pawel-wyrwinski', 'marcelocordeiro', 'poonam-badgujar', 'poonambadgujar-dh', 'mohsen-jahanshahi', 'kamildh', 'onur-ozel-dh', 'melhaoui-93']);
+    const ALGO_AUTHORS = new Set(['awilkester', 'senpeng-li', 'lgonzalezgomez', 'viktoria-gagua', 'marcborras73', 'david26694', 'joycewamwea']);
+
+    function classifyTeam(p) {
+      const title = (p.title || '').toUpperCase();
+      const author = (p.author || '').toLowerCase();
+      const repo = (p.repoName || p.repo || '').toLowerCase();
+
+      if (title.includes('LOGDPA')) return 'mechanisms';
+      if (title.includes('LOGDPW') || repo.includes('benefit-capping')) return 'subscribers';
+      if (title.includes('LOGDPO') || title.includes('APDS') || title.includes('APDD') || repo.includes('model') || repo.includes('optimization')) return 'algo';
+
+      if (MECH_AUTHORS.has(author)) return 'mechanisms';
+      if (ALGO_AUTHORS.has(author)) return 'algo';
+
+      const lowerTitle = (p.title || '').toLowerCase();
+      if (lowerTitle.includes('subscription') || lowerTitle.includes('capping') || lowerTitle.includes('pandapro')) return 'subscribers';
+      if (lowerTitle.includes('tod') || lowerTitle.includes('mab') || lowerTitle.includes('experiment') || lowerTitle.includes('solver')) return 'algo';
+      if (lowerTitle.includes('fluentbit') || lowerTitle.includes('dps rtg') || lowerTitle.includes('config overview') || lowerTitle.includes('pricing zones')) return 'mechanisms';
+
+      return 'other';
+    }
+
+    let currentTeam = 'all';
+
+    function selectTeam(teamKey) {
+      currentTeam = teamKey;
+      const teamFilter = document.getElementById('teamFilter');
+      if (teamFilter) teamFilter.value = teamKey;
+
+      document.querySelectorAll('.team-tab-btn').forEach(btn => {
+        if (btn.getAttribute('data-team') === teamKey) {
+          btn.classList.add('active');
+        } else {
+          btn.classList.remove('active');
+        }
+      });
+
+      // Update team tab counts
+      const teamCounts = { all: PR_DATA.length, mechanisms: 0, subscribers: 0, algo: 0, other: 0 };
+      PR_DATA.forEach(p => {
+        const t = classifyTeam(p);
+        teamCounts[t] = (teamCounts[t] || 0) + 1;
+      });
+
+      if (document.getElementById('tabCountAll')) document.getElementById('tabCountAll').innerText = teamCounts.all;
+      if (document.getElementById('tabCountMech')) document.getElementById('tabCountMech').innerText = teamCounts.mechanisms;
+      if (document.getElementById('tabCountSub')) document.getElementById('tabCountSub').innerText = teamCounts.subscribers;
+      if (document.getElementById('tabCountAlgo')) document.getElementById('tabCountAlgo').innerText = teamCounts.algo;
+      if (document.getElementById('tabCountOther')) document.getElementById('tabCountOther').innerText = teamCounts.other;
+
+      renderDashboard();
+    }
+
     function extractJiraKey(title) {
       const match = (title || '').match(/\b(LOGDPA|LOGDPO|LOGDPW|LOGP|LOGSUP|PRICING|LOGDP|APDS|APDD)[- ]?(\d+)\b/i);
       return match ? (match[1].toUpperCase() + '-' + match[2]) : null;
@@ -7075,6 +7292,11 @@
         const matchesJira = (jiraSel === 'all') || (prProj === jiraSel);
         if (!matchesJira) return false;
 
+        if (currentTeam !== 'all') {
+          const prTeam = classifyTeam(p);
+          if (prTeam !== currentTeam) return false;
+        }
+
         return p.title.toLowerCase().includes(q) ||
                p.author.toLowerCase().includes(q) ||
                String(p.number).includes(q) ||
@@ -7143,6 +7365,7 @@
         <div class="card-top">
           <div class="pr-num-badge">
             <span class="pr-repo-tag">${escapeHtml(repoDisplay)}</span>
+            <span class="tag tag-muted" style="font-size:0.65rem; font-weight:700;">${classifyTeam(pr) === 'mechanisms' ? '⚙️ Mech' : (classifyTeam(pr) === 'subscribers' ? '🎟️ Subs' : (classifyTeam(pr) === 'algo' ? '🧪 Algo' : '🌐 Other'))}</span>
             ${extractJiraKey(pr.title) ? `<span class="tag tag-muted" style="color:var(--primary); font-weight:700; border-color:var(--primary-border); background:var(--primary-light); font-family:var(--font-mono); font-size:0.68rem; padding:0.12rem 0.4rem;">🎫 ${extractJiraKey(pr.title)}</span>` : ''}
             <a href="${pr.url}" target="_blank" class="pr-num" onclick="event.stopPropagation()">#${pr.number}</a>
           </div>
