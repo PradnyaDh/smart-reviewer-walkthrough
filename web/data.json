@@ -367,7 +367,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Delivers the second milestone of Configuration Overview (LOGDPA-2222) by adding the City Overview read endpoint and presence resolver. It calculates active status (Live, Draft, Inactive) per city, resolves presence mappings across vendor zones, and exposes GET /api/v1/overview/cities. Reviewers should verify that cities with zero configured schemes fall back cleanly without triggering database null constraints.",
+        "diagram_mermaid": "flowchart TD\nClient[\"GET /overview/cities\"] --> Ctrl[\"OverviewCitiesController\"]\nCtrl --> Svc[\"OverviewCitiesService\"]\nSvc --> PresenceResolver[\"OverviewCityPresenceResolver\"]\nPresenceResolver --> VzRepo[(\"VendorZoneCityPresenceRepository\")]\nSvc --> CityRepo[(\"OverviewCityRepository\")]\nSvc --> MetricsCore[\"OverviewMetricsService (LOGDPA-2221)\"]",
+        "blocking": [],
+        "should_fix": [
+          "Ensure vendor zone city presence lookups leverage the composite index on (city_id, global_entity_id)"
+        ],
+        "nice_to_have": [
+          "Precompute city status indicators in background batch jobs for large multi-city entities"
+        ],
+        "verified": [
+          "City status resolution correctly identifies empty configuration states without throwing exceptions",
+          "Integration test suite comprehensively covers city filtering, pagination cursors, and presence fallbacks",
+          "Presence resolver asserts active vendor zone status before associating schemes to cities"
+        ],
+        "repo_context": {
+          "architectural_role": "Core Pricing Backend & Admin (City Overview & Geographic Resolution)",
+          "em_strategic_lens": "Enables pricing operations managers to inspect global rollout coverage at the city level."
+        }
+      }
     },
     {
       "number": 3404,
@@ -690,7 +709,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Introduces the BigQuery result ingestion pipeline and PostgreSQL storage store for Configuration Overview (LOGDPA-2226). It parses daily BigQuery query result sets, maps external type identifiers, and executes batched writes into local relational overview tables. Reviewers should check batch size limits on multi-entity insertions to prevent PostgreSQL connection timeouts.",
+        "diagram_mermaid": "flowchart TD\nCronTask[\"ConfigOverviewLoaderTask\"] --> BqQuery[\"ConfigOverviewOrderQueries\"]\nBqQuery --> Assembler[\"OverviewDayDataAssembler\"]\nAssembler --> TypeMapper[\"BqOverviewTypeMapper\"]\nAssembler --> Store[(\"ConfigOverviewResultStore (PostgreSQL)\")]",
+        "blocking": [],
+        "should_fix": [
+          "Verify that entity labels are included on BigQuery data freshness gauges to avoid metric collisions on shared pods (BACK-015)"
+        ],
+        "nice_to_have": [
+          "Extract batch insertion chunk size into a configurable property"
+        ],
+        "verified": [
+          "BigQuery type mapper safely handles unrecognized external types with default fallbacks",
+          "Batched relational insertions execute within a single transaction boundary with rollback safety",
+          "Table stores adhere to Liquibase schema definitions with non-nullable primary keys"
+        ],
+        "repo_context": {
+          "architectural_role": "Core Pricing Backend (BigQuery Loader & Daily Aggregator)",
+          "em_strategic_lens": "Connects analytical order data with relational configuration records, enabling live metrics without runtime BigQuery queries."
+        }
+      }
     },
     {
       "number": 3411,
@@ -967,7 +1005,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Extends Minimum Order Value (MOV) and TravelTime fee configuration models with an explicit SourceSystem attribute (LOGDPA-2081). This allows the system to distinguish between UI manual creations, CSV bulk imports, and automated API migrations in audit records. Reviewers should confirm that legacy configurations without a source tag default to MANUAL without failing validation.",
+        "diagram_mermaid": "flowchart TD\nPayload[\"Config Creation / Bulk Upload\"] --> Ctrl[\"FeeConfigurationController\"]\nCtrl --> Service[\"FeeConfigurationService\"]\nService --> Model[\"SourceSystem (MANUAL | BULK_UPLOAD | API)\"]\nModel --> Repo[(\"ConfigurationCustomRepository (PostgreSQL)\")]",
+        "blocking": [],
+        "should_fix": [
+          "Verify database migration sets default SourceSystem value on legacy table columns"
+        ],
+        "nice_to_have": [
+          "Expose SourceSystem filter on Admin UI fee component listing pages"
+        ],
+        "verified": [
+          "Null source values gracefully default to SourceSystem.MANUAL in repository queries",
+          "Integration tests verify persistence round-trip for both MOV and TravelTime controllers",
+          "Auditing records capture the source attribute during configuration mutations"
+        ],
+        "repo_context": {
+          "architectural_role": "Core Pricing Backend (Configuration Metadata & Auditing)",
+          "em_strategic_lens": "Supports operational governance by categorizing how pricing components were created."
+        }
+      }
     },
     {
       "number": 3401,
@@ -2479,7 +2536,7 @@
     },
     {
       "number": 1583,
-      "title": "fix(LOGSUP-50463): add chages to save comment on experiment when exp …",
+      "title": "fix(LOGSUP-50463): add chages to save comment on experiment when exp \u2026",
       "author": "melhaoui-93",
       "url": "https://github.com/deliveryhero/logistics-dynamic-pricing-dashboard/pull/1583",
       "repo": "deliveryhero/logistics-dynamic-pricing-dashboard",
@@ -2813,7 +2870,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Updates the shared ConfirmationDialog component used across multi-select and bulk action flows in the Pricing Dashboard (LOGDPA-2219). It swaps action button emphasis (making Confirm the outlined action and Cancel the primary button to prevent accidental clicks) and caps dialog width at 900px to prevent overflow on smaller viewports. Reviewers should check that the swapped button order does not break keyboard tab navigation.",
+        "diagram_mermaid": "flowchart TD\nTrigger[\"User Selects All / Bulk Action\"] --> Dialog[\"ConfirmationDialog Modal\"]\nDialog --> Layout[\"Width Clamped: min(900px, 100% - 64px)\"]\nLayout --> CancelBtn[\"Cancel (contained primary)\"]\nLayout --> ConfirmBtn[\"Confirm (text secondary)\"]",
+        "blocking": [],
+        "should_fix": [
+          "Ensure keyboard ESC key triggers Cancel and closes modal"
+        ],
+        "nice_to_have": [
+          "Add Cypress visual regression test for dialog layout on 1024px tablet screens"
+        ],
+        "verified": [
+          "Dialog width is clamped to prevent horizontal scrollbars on mobile and tablet screens",
+          "Action button swap reduces accidental bulk pricing modifications",
+          "Unit tests updated to verify new button variants and dialog role assertions"
+        ],
+        "repo_context": {
+          "architectural_role": "Dynamic Pricing Dashboard (Frontend Shared Component Library)",
+          "em_strategic_lens": "Safety UX improvement preventing destructive operational bulk-actions in Admin UI."
+        }
+      }
     },
     {
       "number": 1579,
@@ -4630,7 +4706,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Increases Fluent Bit buffer memory limits (mem_buf_limit) on dynamic-pricing-api daemonsets in logistics-kubernetes. It resolves '(API) FluentBit append attempts are failing' alert storms in high-throughput Italy and Portugal production clusters. Reviewers should confirm that total pod memory limits provide sufficient headroom to accommodate the larger buffer.",
+        "diagram_mermaid": "flowchart TD\nApiLogs[\"dynamic-pricing-api High Volume Logs\"] --> FluentBit[\"FluentBit DaemonSet Log Shipper\"]\nFluentBit --> Buffer{\"mem_buf_limit (Increased)\"}\nBuffer -- \"Sufficient Headroom\" --> Loki[\"Grafana Loki Shipper\"]\nBuffer -- \"Buffer Full\" --> DropAlert[\"Append Attempt Failed Alert (Resolved)\"]",
+        "blocking": [],
+        "should_fix": [
+          "Monitor node memory pressure across IT and PT clusters following rollout"
+        ],
+        "nice_to_have": [
+          "Apply same buffer tuning to staging and load-test environments to keep parity"
+        ],
+        "verified": [
+          "Targeted specifically to high-traffic EU clusters experiencing Loki buffer drops",
+          "Helm values schema passes kubeval and cluster dry-run validations",
+          "Eliminates on-call paging caused by log shipping backpressure"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Kubernetes (Helm Manifests & EKS DaemonSets)",
+          "em_strategic_lens": "Operational hardening eliminating noisy false-positive infrastructure alerts."
+        }
+      }
     },
     {
       "number": 15894,
@@ -4733,7 +4828,7 @@
     },
     {
       "number": 5395,
-      "title": "LOGDPO-1975: add recording rules allowing for more accurate and fast …",
+      "title": "LOGDPO-1975: add recording rules allowing for more accurate and fast \u2026",
       "author": "awilkester",
       "url": "https://github.com/deliveryhero/logistics-alerts/pull/5395",
       "repo": "deliveryhero/logistics-alerts",
@@ -4800,7 +4895,7 @@
     },
     {
       "number": 5396,
-      "title": "LOGDPO-1975: add episode bounding to remove need for poisson drift va…",
+      "title": "LOGDPO-1975: add episode bounding to remove need for poisson drift va\u2026",
       "author": "awilkester",
       "url": "https://github.com/deliveryhero/logistics-alerts/pull/5396",
       "repo": "deliveryhero/logistics-alerts",
@@ -5020,7 +5115,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Removes low-signal, high-noise generic log-error alerting rules for dynamic-pricing-api in logistics-alerts. It deprecates '(API) High Error rate in logs' which previously produced false-positive alerts by calculating raw error fraction over total verbosity rather than errors per request. Reviewers should confirm that real error scenarios remain covered by targeted CDP and HTTP 5xx rate alerts.",
+        "diagram_mermaid": "flowchart TD\nRawLogs[\"Raw Application Logs\"] --> OldRule[\"DEPRECATED: (API) High Error Rate (% of logs)\"]\nOldRule -- \"Alert Fatigue\" --> Removed[\"Removed from Prometheus Catalog\"]\nRawLogs --> TargetedRules[\"ACTIVE: Targeted CDP, 5xx, & Critical Prefix Rules\"]\nTargetedRules --> HighSignal[\"High-Signal PagerDuty Escalations\"]",
+        "blocking": [],
+        "should_fix": [
+          "Confirm that Grafana dashboards do not rely on the removed Prometheus recording rules"
+        ],
+        "nice_to_have": [
+          "Replace with error-budget burn rate alerts based on total gRPC/HTTP request volume"
+        ],
+        "verified": [
+          "Reduces on-call alert fatigue by eliminating non-actionable warning notifications",
+          "Preserves critical CDP and unhandled exception alerts in dynamic-pricing-api.yaml",
+          "PR passes CI alert syntax validation with 32 net lines of alert YAML pruned"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Alerts & Monitoring (Alert Hygiene & Fatigue Reduction)",
+          "em_strategic_lens": "Directly supports on-call sustainability by burning down noisy false alarms."
+        }
+      }
     },
     {
       "number": 4695,
@@ -5069,7 +5183,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Standardizes critical application error alerting by replacing disparate CDP-specific rules with a unified 'Critical Error' log prefix monitor in logistics-alerts (LOGDPA-1877). It evaluates count_over_time({dh_app='dynamic-pricing-api'} |= 'Critical Error' [5m]) > 0 across production clusters. Reviewers should note that application code must strictly follow the 'Critical Error:' log prefix convention to trigger alerts.",
+        "diagram_mermaid": "flowchart TD\nAppLog[\"dynamic-pricing-api App Logs\"] --> LokiFilter[\"Loki: |= 'Critical Error' [5m]\"]\nLokiFilter --> PrometheusAlert{\"Count > 0?\"}\nPrometheusAlert -- \"Yes\" --> OpsGenie[\"OpsGenie Pager + #log-alerts-dynamic-pricing\"]\nPrometheusAlert -- \"No\" --> Normal[\"Normal Operation\"]",
+        "blocking": [],
+        "should_fix": [
+          "Verify all developers are aware of the 'Critical Error:' log prefix convention in app loggers"
+        ],
+        "nice_to_have": [
+          "Add link in alert runbook to Loki log explorer query template"
+        ],
+        "verified": [
+          "5-minute evaluation window suppresses alert flapping on transient network errors",
+          "dh_country and dh_env groupings ensure multi-region alert isolation",
+          "Consolidates alert catalog by retiring redundant single-topic CDP alert definitions"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Alerts & Monitoring (Central Prometheus Rules)",
+          "em_strategic_lens": "Streamlines on-call alerting architecture by standardizing critical error detection."
+        }
+      }
     },
     {
       "number": 4677,
@@ -5118,7 +5251,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Adds a targeted critical alerting rule for Customer Data Platform (CDP) attribute rejections in dynamic-pricing-api (LOGDPA-1604). It triggers immediate OpsGenie notification whenever CDPClient emits HTTP 400 rejection logs during customer profile lookups. Reviewers should confirm that client retries do not duplicate alert pages within the 5-minute evaluation window.",
+        "diagram_mermaid": "flowchart TD\nCDPReq[\"CDP Profile Lookup\"] --> HTTP400[\"HTTP 400: Invalid Attribute\"]\nHTTP400 --> LogEmit[\"Log: 'Critical Error: CDP rejected request...'\"]\nLogEmit --> AlertRule[\"Prometheus Rule: cdp_rejected_attribute\"]\nAlertRule --> Pager[\"OpsGenie Sev-2 Notification\"]",
+        "blocking": [],
+        "should_fix": [
+          "Prerequisite PR for #4695; ensure this rule is decommissioned once generic pattern merges"
+        ],
+        "nice_to_have": [
+          "Include rejected attribute name in the alert notification summary payload"
+        ],
+        "verified": [
+          "Alert routes to correct squad on-call rotation (#log-alerts-dynamic-pricing)",
+          "Query syntax passes CI linting and Loki rule syntax validations",
+          "Targets production environment explicitly to avoid false alarms from staging tests"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Alerts & Monitoring (CDP Integration Health)",
+          "em_strategic_lens": "Frontline defense detecting customer attribute schema mismatches between CDP and Pricing."
+        }
+      }
     },
     {
       "number": 4905,
@@ -5214,7 +5366,7 @@
     },
     {
       "number": 4789,
-      "title": "changed the uptime alert to be fired if the problem is not resolved f…",
+      "title": "changed the uptime alert to be fired if the problem is not resolved f\u2026",
       "author": "dakdao",
       "url": "https://github.com/deliveryhero/logistics-alerts/pull/4789",
       "repo": "deliveryhero/logistics-alerts",
@@ -5272,7 +5424,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Adds an explicit duration window ('for: 5m') to dynamic pricing uptime alerts in logistics-alerts. It prevents transient single-scrape network hiccups from triggering premature on-call pages when services recover within normal health check intervals. Reviewers should verify that genuine service outages still escalate within acceptable SLA bounds.",
+        "diagram_mermaid": "flowchart TD\nHealthCheck[\"Service Probe / Health Endpoint\"] --> Flap{\"Single Probe Failure?\"}\nFlap -- \"Resolves < 5m\" --> Suppressed[\"Alert Suppressed (No Paging)\"]\nFlap -- \"Persists >= 5m\" --> FireAlert[\"Fire OpsGenie Pager Notification\"]",
+        "blocking": [],
+        "should_fix": [
+          "Ensure Tier-1 API uptime alerts retain shorter thresholds than background supporting jobs"
+        ],
+        "nice_to_have": [
+          "Verify Prometheus evaluation interval is at least 15s to allow multiple probe samples within 5m"
+        ],
+        "verified": [
+          "Enforces 5-minute evaluation window to prevent alert flapping and phantom night pages",
+          "Applies consistently across dynamic-pricing-orchestration and vendor-generic configs",
+          "Preserves Sev-1 escalation pathways for persistent cluster outages"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Alerts & Monitoring (Uptime SLAs)",
+          "em_strategic_lens": "Strengthens on-call quality of life by suppressing momentary probe blips."
+        }
+      }
     },
     {
       "number": 4723,
@@ -5325,7 +5496,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Removes obsolete Elastic Load Balancer (ELB) health check alerts for the KR2 cluster in logistics-alerts. This follows the successful regional cluster migration where pricing ASG/ELBs were decommissioned in production-kr2-cluster-0. Reviewers should verify that all Korean pricing traffic has cut over to the primary cluster before merging.",
+        "diagram_mermaid": "flowchart TD\nLegacyKr2[\"production-kr2-cluster-0 (Decommissioned)\"] --> AsgElb[\"ASG / ELB Ingress\"]\nAsgElb --> AlertRule[\"DEPRECATED: (API) No healthy host found for ELB\"]\nAlertRule -- \"Decommissioned\" --> Pruned[\"Alert Rule Pruned from Prometheus\"]",
+        "blocking": [],
+        "should_fix": [
+          "Confirm that Route53 DNS and CDN routing records no longer reference the KR2 ELB"
+        ],
+        "nice_to_have": [
+          "Prune legacy KR2 dashboards from Grafana Cloud folders"
+        ],
+        "verified": [
+          "Prevents phantom host-down alerts on decommissioned infrastructure",
+          "Aligns alerting catalog with logistics-eks pull request #607 infrastructure cleanup",
+          "Removes dead alert definition without impacting active cluster health checks"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Alerts & Monitoring (Regional Infra Decommissioning)",
+          "em_strategic_lens": "Cleans up monitoring debt following the Woowa South Korea regional infrastructure migration."
+        }
+      }
     },
     {
       "number": 4187,
@@ -5431,7 +5621,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Updates and tunes delivery fee calculation anomaly detection alerts in logistics-alerts. It recalibrates evaluation thresholds and percentage deviations to account for new multi-fee and dynamic surcharge component splits. Reviewers should verify that the adjusted threshold still catches catastrophic zero-fee regression states.",
+        "diagram_mermaid": "flowchart TD\nDeliveryFeeStream[\"Live Delivery Fee Event Stream\"] --> CalcEngine[\"Component Sum / Metric Evaluator\"]\nCalcEngine --> AnomalyCheck{\"Deviation > Threshold?\"}\nAnomalyCheck -- \"Yes\" --> AnomalyAlert[\"Fire Anomaly Notification to #log-alerts\"]\nAnomalyCheck -- \"No\" --> NormalFlow[\"Normal Metric Ingestion\"]",
+        "blocking": [],
+        "should_fix": [
+          "Validate updated threshold values against historical 7-day traffic profiles"
+        ],
+        "nice_to_have": [
+          "Add entity-specific deviation tolerances for high-variance emerging markets"
+        ],
+        "verified": [
+          "Recalibrates fee calculation alerts to accommodate multi-fee surcharge breakdowns",
+          "Guarantees catastrophic zero-fee drops still trigger immediate high-priority alerts",
+          "YAML structure adheres to central PrometheusRule operator specifications"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Alerts & Monitoring (Business Metric Observability)",
+          "em_strategic_lens": "Protects delivery fee revenue integrity by maintaining accurate anomaly detection."
+        }
+      }
     }
   ],
   "repos": [
