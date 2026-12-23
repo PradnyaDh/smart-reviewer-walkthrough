@@ -17,6 +17,7 @@ import { generateAndMaybePost } from "../src/run.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const webDir = path.join(__dirname, "../web");
 
 export const DEFAULT_PRICING_REPOS = [
   "deliveryhero/logistics-dynamic-pricing",
@@ -105,44 +106,41 @@ function getGithubToken() {
   return execSync("gh auth token", { encoding: "utf8" }).trim();
 }
 
-async function main() {
-  const { positional, state, limit, fullAi, metrics, web, port, model, postIssue, issueNumber, allPricing, help } = parseArgs(process.argv.slice(2));
+export const SHARED_REPOS = new Set([
+  "logistics-kubernetes",
+  "logistics-alerts",
+  "logistics-infra-terraform",
+  "logistics-terraform",
+  "logistics-customer-commons",
+]);
 
-  if (help) {
-    printUsage();
-    process.exit(0);
-  }
+export const PRICING_TEXT_PATTERN = /(?:LOGDPA|LOGDPO|LOGDPW|LOGP|LOGSUP|PRICING|LOGDP|APDS|APDD)-\d+|dynamic-pricing|\bdps\b|precomputed|benefit-capping|vp-proxy|\bpricing\b/i;
+export const PRICING_PATH_PATTERN = /(?:dynamic-pricing|pricing|dps|benefit-capping|vp-proxy)/i;
 
-  const rawTargets = (positional.length === 0 || allPricing) ? DEFAULT_PRICING_REPOS : positional;
-
-  const repoTargets = rawTargets
-    .map((p) => p.replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "").trim())
-    .filter(Boolean)
-    .map((slug) => {
-      const [owner, repo] = slug.split("/");
-      return { owner, repo, slug };
-    })
-    .filter((r) => r.owner && r.repo);
-
-  if (repoTargets.length === 0) {
-    printUsage();
-    process.exit(1);
-  }
-
-  const octokit = github.getOctokit(getGithubToken());
-
-  const SHARED_REPOS = new Set([
-    "logistics-kubernetes",
-    "logistics-alerts",
-    "logistics-infra-terraform",
-    "logistics-terraform",
-    "logistics-customer-commons",
-  ]);
-
-  const PRICING_TEXT_PATTERN = /(?:LOGDPA|LOGDPO|LOGDPW|LOGP|LOGSUP|PRICING|LOGDP|APDS|APDD)-\d+|dynamic-pricing|\bdps\b|precomputed|benefit-capping|vp-proxy|\bpricing\b/i;
-  const PRICING_PATH_PATTERN = /(?:dynamic-pricing|pricing|dps|benefit-capping|vp-proxy)/i;
-
+export async function performTriageScan({
+  octokit,
+  repoTargets,
+  state = "open",
+  limit = 5,
+  fullAi = false,
+  model = "gemini-3-5-flash",
+}) {
   const triaged = [];
+
+  // Preserve any previously generated AI reviews
+  const webDir = path.join(__dirname, "../web");
+  const dataPath = path.join(webDir, "data.json");
+  const indexHtmlPath = path.join(webDir, "index.html");
+
+  const existingReviews = new Map();
+  try {
+    if (fs.existsSync(dataPath)) {
+      const prev = JSON.parse(fs.readFileSync(dataPath, "utf8"));
+      for (const p of prev.prs || []) {
+        if (p.aiReview) existingReviews.set(p.number, p.aiReview);
+      }
+    }
+  } catch {}
 
   for (const target of repoTargets) {
     const { owner, repo, slug } = target;
@@ -219,7 +217,7 @@ async function main() {
         changedFiles,
       });
 
-      let aiReview = null;
+      let aiReview = existingReviews.get(pr.number) || null;
       if (fullAi) {
         try {
           const res = await generateAndMaybePost({
@@ -269,11 +267,6 @@ async function main() {
     }
   }
 
-  if (triaged.length === 0) {
-    console.error(`\nNo pull requests found across target repositories.`);
-    process.exit(0);
-  }
-
   // Group by risk
   const fastTrack = triaged.filter((t) => t.risk.recommendation === "FAST_PATH");
   const standard = triaged.filter((t) => t.risk.recommendation === "STANDARD_REVIEW");
@@ -284,8 +277,8 @@ async function main() {
   ages.sort((a, b) => a - b);
   const medianAge = ages.length > 0 ? ages[Math.floor(ages.length / 2)] : 0;
   const avgAge = ages.length > 0 ? parseFloat((ages.reduce((a, b) => a + b, 0) / ages.length).toFixed(1)) : 0;
-  const fastTrackPct = Math.round((fastTrack.length / triaged.length) * 100);
-  const escalatedPct = Math.round((escalated.length / triaged.length) * 100);
+  const fastTrackPct = triaged.length > 0 ? Math.round((fastTrack.length / triaged.length) * 100) : 0;
+  const escalatedPct = triaged.length > 0 ? Math.round((escalated.length / triaged.length) * 100) : 0;
 
   const throughputMetrics = {
     totalEvaluated: triaged.length,
@@ -300,22 +293,85 @@ async function main() {
     targetRoundTrips: 1.5,
   };
 
+  const payload = {
+    metrics: throughputMetrics,
+    prs: triaged,
+    repos: repoTargets.map((r) => r.slug),
+  };
+
   // Always save full data for web dashboard
-  const webDir = path.join(__dirname, "../web");
-  const dataPath = path.join(webDir, "data.json");
   try {
     if (!fs.existsSync(webDir)) fs.mkdirSync(webDir, { recursive: true });
-    const payload = {
-      metrics: throughputMetrics,
-      prs: triaged,
-      repos: repoTargets.map((r) => r.slug),
-    };
     fs.writeFileSync(dataPath, JSON.stringify(payload, null, 2), "utf8");
     console.error(`\n[batch-review] 💾 Saved fresh triage snapshot & metrics (${triaged.length} PRs across ${repoTargets.length} repo(s)) to web/data.json`);
+
+    // Update embedded data in web/index.html so offline file:// viewing stays synced
+    if (fs.existsSync(indexHtmlPath)) {
+      let html = fs.readFileSync(indexHtmlPath, "utf8");
+      const pStart = html.indexOf("<script>\n    // Embedded Data");
+      if (pStart !== -1) {
+        const pEnd = html.indexOf("</script>", pStart) + "</script>".length;
+        const newScript = `<script>\n    // Embedded Data for direct file:// browser viewing without CORS issues\n    const EMBEDDED_DATA = ${JSON.stringify(payload, null, 2)};\n  </script>`;
+        html = html.slice(0, pStart) + newScript + html.slice(pEnd);
+        fs.writeFileSync(indexHtmlPath, html, "utf8");
+      }
+    }
   } catch (err) {
     console.error(`[batch-review] Note: could not write data.json (${err.message})`);
   }
 
+  return { triaged, throughputMetrics, fastTrack, standard, escalated, payload };
+}
+
+async function main() {
+  const { positional, state, limit, fullAi, metrics, web, port, model, postIssue, issueNumber, allPricing, help } = parseArgs(process.argv.slice(2));
+
+  if (help) {
+    printUsage();
+    process.exit(0);
+  }
+
+  const rawTargets = (positional.length === 0 || allPricing) ? DEFAULT_PRICING_REPOS : positional;
+
+  const repoTargets = rawTargets
+    .map((p) => p.replace(/^https:\/\/github\.com\//, "").replace(/\/$/, "").trim())
+    .filter(Boolean)
+    .map((slug) => {
+      const [owner, repo] = slug.split("/");
+      return { owner, repo, slug };
+    })
+    .filter((r) => r.owner && r.repo);
+
+  if (repoTargets.length === 0) {
+    printUsage();
+    process.exit(1);
+  }
+
+  const octokit = github.getOctokit(getGithubToken());
+
+  const {
+    triaged,
+    throughputMetrics,
+    fastTrack,
+    standard,
+    escalated,
+  } = await performTriageScan({
+    octokit,
+    repoTargets,
+    state,
+    limit,
+    fullAi,
+    model,
+  });
+
+  const medianAge = throughputMetrics.medianAgeDays;
+  const avgAge = throughputMetrics.avgAgeDays;
+  const fastTrackPct = parseInt(throughputMetrics.fastTrackPercentage, 10) || 0;
+
+  if (triaged.length === 0) {
+    console.error(`\nNo pull requests found across target repositories.`);
+    process.exit(0);
+  }
   // Build Markdown Dashboard
   const now = new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC";
   const repoHeader = repoTargets.length === 1 ? `\`${repoTargets[0].slug}\`` : `${repoTargets.length} Repositories (${repoTargets.map((r) => r.repo).join(", ")})`;
@@ -447,8 +503,44 @@ async function main() {
 
   // Web Server
   if (web) {
-    const server = http.createServer((req, res) => {
-      let reqPath = req.url === "/" ? "/index.html" : req.url;
+    const server = http.createServer(async (req, res) => {
+      // CORS headers
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+      if (req.method === "OPTIONS") {
+        res.writeHead(204);
+        res.end();
+        return;
+      }
+
+      const parsedUrl = new URL(req.url, `http://${req.headers.host || "localhost"}`);
+      const pathname = parsedUrl.pathname;
+
+      if (pathname === "/api/refresh" || pathname === "/refresh") {
+        console.error(`\n[server] 🔄 Live /api/refresh received. Re-scanning repositories on demand...`);
+        try {
+          const scan = await performTriageScan({
+            octokit,
+            repoTargets,
+            state: "open",
+            limit,
+            fullAi: false,
+            model,
+          });
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ ok: true, count: scan.triaged.length, message: `Successfully refreshed ${scan.triaged.length} PRs` }));
+          console.error(`[server] ✅ Finished on-demand refresh. Served updated snapshot.`);
+        } catch (err) {
+          console.error(`[server] ❌ Refresh failed: ${err.message}`);
+          res.writeHead(500, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ ok: false, error: err.message }));
+        }
+        return;
+      }
+
+      let reqPath = pathname === "/" ? "/index.html" : pathname;
       const filePath = path.join(webDir, reqPath.split("?")[0]);
       if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
         const ext = path.extname(filePath);
