@@ -1,0 +1,20 @@
+scripts/batch-review.mjs
+  s_024776434b4138::t_296a2ea00d65cc 39
+  s_024776434b4138::t_3cff25deea99ff 528
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1605da9dd42be223af49a7b77a7705cb04f2e626",
+  "prompts": {},
+  "sessions": {
+    "s_024776434b4138": {
+      "agent_id": {
+        "tool": "gemini",
+        "id": "d7268d05-966e-472a-9645-4c43365e8cf0",
+        "model": "gemini-3.5-flash"
+      },
+      "human_author": "Pradnya Tukaram Shelar <pradnya.shelar@deliveryhero.com>"
+    }
+  }
+}
