@@ -952,6 +952,7 @@
         <option value="mechanisms">⚙️ Mechanisms</option>
         <option value="subscribers">🎟️ Subscribers</option>
         <option value="algo">🧪 Algo & Experiments</option>
+        <option value="datascience">📊 Data Science</option>
         <option value="other">🌐 Other</option>
       </select>
       <select class="repo-pill" id="jiraFilter" onchange="renderDashboard()">
@@ -1057,6 +1058,9 @@
       </button>
       <button class="team-tab-btn" data-team="algo" onclick="selectTeam('algo')">
         🧪 Algo & Experiments <span class="team-tab-badge" id="tabCountAlgo">0</span>
+      </button>
+      <button class="team-tab-btn" data-team="datascience" onclick="selectTeam('datascience')">
+        📊 Data Science <span class="team-tab-badge" id="tabCountDS">0</span>
       </button>
       <button class="team-tab-btn" data-team="other" onclick="selectTeam('other')">
         🌐 Other <span class="team-tab-badge" id="tabCountOther">0</span>
@@ -7156,14 +7160,18 @@
       'poonam-badgujar',
       'poonambadgujar-dh',
       'loveth-oti',
-      'loveth ugochukwu oti',
-      'kamildh'
+      'loveth ugochukwu oti'
     ]);
 
     const SUBS_AUTHORS = new Set([
       'mohsen-jahanshahi',
       'onur-ozel-dh',
-      'onur ozel'
+      'onur ozel',
+      'leilaplanisi-dh',
+      'leila planisi',
+      'hyunsanghan',
+      'hyunsang.han',
+      'hyunsang han'
     ]);
 
     const ALGO_AUTHORS = new Set([
@@ -7178,11 +7186,19 @@
       'melhaoui-93',
       'abderrahmane melhaoui',
       'laura-tort',
-      'laura tort alsina',
-      'lgonzalezgomez',
-      'viktoria-gagua',
+      'laura tort alsina'
+    ]);
+
+    const DS_AUTHORS = new Set([
       'marcborras73',
+      'marc borras',
+      'viktoria-gagua',
+      'viktoria gagua',
+      'lgonzalezgomez',
+      'luis gonzalez',
       'david26694',
+      'david.gallo',
+      'david gallo',
       'joycewamwea'
     ]);
 
@@ -7200,17 +7216,25 @@
       if (MECH_AUTHORS.has(author)) return 'mechanisms';
       if (SUBS_AUTHORS.has(author)) return 'subscribers';
       if (ALGO_AUTHORS.has(author)) return 'algo';
+      if (DS_AUTHORS.has(author)) return 'datascience';
 
-      // 2. Jira Ticket Prefix Mapping
+      // 2. Specific Repository Mapping for Data Science & ML
+      if (repo.includes('central-dynamic-pricing-model')) return 'datascience';
+      if (repo.includes('optimization')) return 'algo';
+      if (repo.includes('benefit-capping')) return 'subscribers';
+
+      // 3. Jira Ticket Prefix Mapping
       if (title.includes('LOGDPA')) return 'mechanisms';
-      if (title.includes('LOGDPW') || repo.includes('benefit-capping')) return 'subscribers';
-      if (title.includes('LOGDPO') || title.includes('APDS') || title.includes('APDD') || repo.includes('model') || repo.includes('optimization')) return 'algo';
+      if (title.includes('LOGDPW')) return 'subscribers';
+      if (title.includes('LOGDPO')) return 'algo';
+      if (title.includes('APDS') || title.includes('APDD')) return 'datascience';
 
-      // 3. Squad Domain Keywords
+      // 4. Squad Domain Keywords
       const lowerTitle = (p.title || '').toLowerCase();
       if (lowerTitle.includes('subscription') || lowerTitle.includes('capping') || lowerTitle.includes('pandapro')) return 'subscribers';
-      if (lowerTitle.includes('tod') || lowerTitle.includes('mab') || lowerTitle.includes('experiment') || lowerTitle.includes('solver') || lowerTitle.includes('pareto') || lowerTitle.includes('cupac')) return 'algo';
-      if (lowerTitle.includes('fluentbit') || lowerTitle.includes('dps rtg') || lowerTitle.includes('config overview') || lowerTitle.includes('pricing zones')) return 'mechanisms';
+      if (lowerTitle.includes('notebook') || lowerTitle.includes('pareto') || lowerTitle.includes('cupac') || lowerTitle.includes('bias approach')) return 'datascience';
+      if (lowerTitle.includes('tod') || lowerTitle.includes('mab') || lowerTitle.includes('experiment') || lowerTitle.includes('solver')) return 'algo';
+      if (lowerTitle.includes('fluentbit') || lowerTitle.includes('config overview') || lowerTitle.includes('pricing zones')) return 'mechanisms';
 
       return 'other';
     }
@@ -7231,7 +7255,7 @@
       });
 
       // Update team tab counts
-      const teamCounts = { all: PR_DATA.length, mechanisms: 0, subscribers: 0, algo: 0, other: 0 };
+      const teamCounts = { all: PR_DATA.length, mechanisms: 0, subscribers: 0, algo: 0, datascience: 0, other: 0 };
       PR_DATA.forEach(p => {
         const t = classifyTeam(p);
         teamCounts[t] = (teamCounts[t] || 0) + 1;
@@ -7241,6 +7265,7 @@
       if (document.getElementById('tabCountMech')) document.getElementById('tabCountMech').innerText = teamCounts.mechanisms;
       if (document.getElementById('tabCountSub')) document.getElementById('tabCountSub').innerText = teamCounts.subscribers;
       if (document.getElementById('tabCountAlgo')) document.getElementById('tabCountAlgo').innerText = teamCounts.algo;
+      if (document.getElementById('tabCountDS')) document.getElementById('tabCountDS').innerText = teamCounts.datascience;
       if (document.getElementById('tabCountOther')) document.getElementById('tabCountOther').innerText = teamCounts.other;
 
       renderDashboard();
@@ -7411,7 +7436,7 @@
         <div class="card-top">
           <div class="pr-num-badge">
             <span class="pr-repo-tag">${escapeHtml(repoDisplay)}</span>
-            <span class="tag tag-muted" style="font-size:0.65rem; font-weight:700;">${classifyTeam(pr) === 'mechanisms' ? '⚙️ Mech' : (classifyTeam(pr) === 'subscribers' ? '🎟️ Subs' : (classifyTeam(pr) === 'algo' ? '🧪 Algo' : '🌐 Other'))}</span>
+            <span class="tag tag-muted" style="font-size:0.65rem; font-weight:700;">${classifyTeam(pr) === 'mechanisms' ? '⚙️ Mech' : (classifyTeam(pr) === 'subscribers' ? '🎟️ Subs' : (classifyTeam(pr) === 'algo' ? '🧪 Algo' : (classifyTeam(pr) === 'datascience' ? '📊 DS' : '🌐 Other')))}</span>
             ${extractJiraKey(pr.title) ? `<span class="tag tag-muted" style="color:var(--primary); font-weight:700; border-color:var(--primary-border); background:var(--primary-light); font-family:var(--font-mono); font-size:0.68rem; padding:0.12rem 0.4rem;">🎫 ${extractJiraKey(pr.title)}</span>` : ''}
             <a href="${pr.url}" target="_blank" class="pr-num" onclick="event.stopPropagation()">#${pr.number}</a>
           </div>
