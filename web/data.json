@@ -603,7 +603,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Adds backend validation in dynamic-pricing rejecting Automatic Pricing Assignments (ASAs) that contain order-type conditions within experiment variants (LOGDPW-2930). It prevents ambiguous rule evaluation conflicts where experiment variants compete with base order-type filters. Reviewers should ensure that the validation error message provides clear guidance to operations on how to restructure the campaign.",
+        "diagram_mermaid": "flowchart TD\nExpCreate[\"POST /experiments with ASA Variant\"] --> Validator[\"ExperimentValidationService.validateAsa\"]\nValidator --> CondCheck{\"ASA contains order-type condition?\"}\nCondCheck -- \"Yes\" --> Reject400[\"Reject HTTP 400: Order-type conditions not supported\"]\nCondCheck -- \"No\" --> Accept200[\"Accept and Persist Experiment\"]",
+        "blocking": [],
+        "should_fix": [
+          "Ensure validation runs on both initial experiment creation and subsequent patch updates"
+        ],
+        "nice_to_have": [
+          "Provide UI helper in dashboard disabling order-type condition inputs during experiment setup"
+        ],
+        "verified": [
+          "Unit tests in ExperimentValidationServiceTest verify rejection of order-type conditions",
+          "Capping rule tests verify that standard capped campaigns without order-type filters continue to pass",
+          "Prevents checkout runtime pricing ambiguity when evaluating experiment exposure"
+        ],
+        "repo_context": {
+          "architectural_role": "Core Pricing Backend (Experiment Constraint Validation)",
+          "em_strategic_lens": "Prevents invalid pricing configurations from reaching production checkout evaluation."
+        }
+      }
     },
     {
       "number": 3400,
@@ -794,7 +813,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Fixes a regression in dynamic-pricing where PATCH requests on experiments inadvertently erased existing experiment comments (LOGSUP-50463). It ensures that updateExperimentFieldsFromPatchRequest only mutates the comment attribute if explicitly provided in the patch payload. Reviewers should confirm that intentional comment clears (empty string payloads) are handled correctly.",
+        "diagram_mermaid": "flowchart TD\nPatchReq[\"PATCH /api/v1/experiments/{id}\"] --> Service[\"ExperimentService.updateExperiment\"]\nService --> CommentCheck{\"Patch contains comment?\"}\nCommentCheck -- \"Yes\" --> UpdateComment[\"Set new comment value\"]\nCommentCheck -- \"No (null)\" --> RetainComment[\"Retain existing database comment\"]\nUpdateComment --> SaveDB[(\"Save Experiment\")]\nRetainComment --> SaveDB",
+        "blocking": [],
+        "should_fix": [
+          "Verify behavior when patch explicitly supplies an empty string vs null value"
+        ],
+        "nice_to_have": [
+          "Add audit log recording when experiment comments are updated"
+        ],
+        "verified": [
+          "Integration test ExperimentServiceIT explicitly verifies comment retention when patching status or dates",
+          "Prevents operational context loss during experiment rollout state changes",
+          "Preserves transactional consistency across experiment aggregate roots"
+        ],
+        "repo_context": {
+          "architectural_role": "Core Pricing Backend & Admin (Experiment Management)",
+          "em_strategic_lens": "High-touch support fix preventing operational data loss across global pricing experiments."
+        }
+      }
     },
     {
       "number": 3413,
@@ -1130,7 +1168,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Adds an administrative replay endpoint for customer incentive data export in dynamic-pricing (LOGDPW-2579). It enables re-exporting incentive calculation logs for past running experiments, allowing historical backfilling of BigQuery analytics datasets after pipeline interruptions. Reviewers should confirm that replay operations execute asynchronously for large date windows.",
+        "diagram_mermaid": "flowchart TD\nReplayTrigger[\"POST /api/v1/customer-incentives/replay\"] --> Ctrl[\"CustomerIncentiveReplayController\"]\nCtrl --> Svc[\"CustomerIncentiveReplayService.replayIncentives\"]\nSvc --> ExpRepo[(\"Fetch Experiment History from DB\")]\nSvc --> ExportStream[\"Re-publish Events to Customer Incentive Kafka Topic\"]",
+        "blocking": [],
+        "should_fix": [
+          "Ensure replay date range is bounded to prevent thread saturation during large multi-month replays"
+        ],
+        "nice_to_have": [
+          "Add metric tracking total replayed incentive events"
+        ],
+        "verified": [
+          "Replay service tests verify event formatting matches primary incentive exporter contract",
+          "Experiment repository queries filter by active incentive schemes within the target date window",
+          "Prevents analytical data gaps in downstream financial reporting"
+        ],
+        "repo_context": {
+          "architectural_role": "Core Pricing Backend (Analytics Data Backfill & Replay)",
+          "em_strategic_lens": "Empowers data engineering to repair historical customer incentive analytics without database mutations."
+        }
+      }
     },
     {
       "number": 3399,
@@ -1449,7 +1506,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Adds dedicated get-salts and copy-salts admin endpoints to synchronize experiment salts between environments in dynamic-pricing. This allows operations to duplicate experiment bucket allocations and hash salt configurations between staging and production without manual database updates. Reviewers should verify that copying salts enforces strict market authorization to prevent cross-entity overwrites.",
+        "diagram_mermaid": "flowchart TD\nAdmin[\"Admin / Operations Client\"] --> Ctrl[\"ExperimentController (POST /experiments/{id}/copy-salts)\"]\nCtrl --> Svc[\"ExperimentValidationService.validateEntityAccess\"]\nSvc --> FwlSvc[\"FwlExperimentService.copySalts\"]\nFwlSvc --> TargetDB[(\"Update Target Experiment Salts in DB\")]",
+        "blocking": [],
+        "should_fix": [
+          "Verify audit logs capture user identity and timestamp during salt replication operations"
+        ],
+        "nice_to_have": [
+          "Add dry-run query parameter to preview salt mapping before applying changes"
+        ],
+        "verified": [
+          "Prevents experiment bucket drift when validating feature flags between environments",
+          "Validation service verifies experiment status before allowing salt replication",
+          "Integration tests cover successful salt copy and cross-entity authorization rejection"
+        ],
+        "repo_context": {
+          "architectural_role": "Core Pricing Backend & Admin (Experimentation & Feature Flag Sync)",
+          "em_strategic_lens": "Improves operational efficiency when synchronizing experiment bucketing with Features-with-Friends."
+        }
+      }
     },
     {
       "number": 500,
@@ -2595,7 +2671,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Companion frontend fix for LOGSUP-50463 in the Pricing Dashboard ensuring experiment comments are saved and displayed correctly during experiment lifecycle transitions. It updates experiment form payload serializers to preserve comment strings when editing active or running experiments. Reviewers should check that long comment text wraps gracefully in experiment table views.",
+        "diagram_mermaid": "flowchart TD\nUserEdit[\"Admin UI: Edit Running Experiment\"] --> FormSerializer[\"ExperimentForm.serializePayload\"]\nFormSerializer --> PreserveField[\"Include comment from initialValues if pristine\"]\nPreserveField --> ApiPatch[\"Send PATCH /experiments/{id}\"]",
+        "blocking": [],
+        "should_fix": [
+          "Confirm form validation allows comments up to 1,000 characters without truncation"
+        ],
+        "nice_to_have": [
+          "Add tooltip preview for multiline comments on experiment cards"
+        ],
+        "verified": [
+          "Unit tests in utils.test.ts verify payload serializer retains comment fields across all experiment types",
+          "Prevents UI form resets from wiping operational context entered by country pricing managers",
+          "Component types updated cleanly in types.ts"
+        ],
+        "repo_context": {
+          "architectural_role": "Dynamic Pricing Dashboard (Experiment Form Lifecycle)",
+          "em_strategic_lens": "Frontend companion fix ensuring operational notes stay visible across experiment lifecycles."
+        }
+      }
     },
     {
       "number": 1538,
@@ -2665,7 +2760,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Extracts the Automatic Assignment (ASA) editor from the monolithic page into a prop-driven, reusable component in the Pricing Dashboard (LOGDPO-2050). This unblocks embedded ASA editing within experiment creation flows, rollout inspectors, and standalone preset views. Reviewers should verify that extracting the form does not cause unneeded parent re-renders when internal form state updates.",
+        "diagram_mermaid": "flowchart TD\nLegacyPage[\"Monolithic AutomaticAssignmentPage\"] --> Extract[\"Refactored: Reusable AutomaticAssignmentForm\"]\nExtract --> Flow1[\"Usage 1: Standalone Assignment Editor\"]\nExtract --> Flow2[\"Usage 2: Embedded in Experiment Creation Flow\"]\nExtract --> Flow3[\"Usage 3: Rollout Review Decision Modal\"]",
+        "blocking": [],
+        "should_fix": [
+          "Ensure prop-driven state changes propagate upward without breaking dirty-form navigation guards"
+        ],
+        "nice_to_have": [
+          "Memoize preset dropdown section to avoid recalculating tiers on minor input keystrokes"
+        ],
+        "verified": [
+          "Component isolation verified across ConditionPresetsPopover and ImportedVgfPresetsSection tests",
+          "Decouples data-fetching from presentation, making the form fully testable with mock props",
+          "Tech spec document included in docs/features outlining reuse patterns"
+        ],
+        "repo_context": {
+          "architectural_role": "Dynamic Pricing Dashboard (Component Architecture Refactoring)",
+          "em_strategic_lens": "Key architectural unblocker enabling unified configuration editing across both experiments and live rules."
+        }
+      }
     },
     {
       "number": 1577,
@@ -2743,7 +2857,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Implements the Rollout Review decisions interface in the Pricing Dashboard (LOGDPO-2051). It enables pricing managers to review proposed ASA configurations, retain decisions across preview steps, and reopen past sessions without losing uncommitted adjustments. Reviewers should ensure that approving an ASA in the modal updates local session state before submitting to the backend.",
+        "diagram_mermaid": "flowchart TD\nReviewer[\"Pricing Manager\"] --> ReviewStep[\"Rollout Review Step 3\"]\nReviewStep --> Inspect[\"Inspect Proposed ASA vs Baseline\"]\nInspect --> ApproveModal{\"Approve / Reject Action\"}\nApproveModal -- \"Approve\" --> SessionCache[\"Store Decision in Session Storage\"]\nSessionCache --> SubmitRollout[\"Submit Atomic Rollout Commit\"]",
+        "blocking": [],
+        "should_fix": [
+          "Handle browser tab reload gracefully by syncing session storage with active rollout proposal draft"
+        ],
+        "nice_to_have": [
+          "Add visual diff highlighting changed values between proposed and current ASA tiers"
+        ],
+        "verified": [
+          "GEID market selection integration verified via useGeiSelection hooks",
+          "Preview state persists across step transitions without data loss",
+          "Adheres to Cape design system spacing and button variants"
+        ],
+        "repo_context": {
+          "architectural_role": "Dynamic Pricing Dashboard (Rollout Review & Governance UI)",
+          "em_strategic_lens": "Delivers the critical human-in-the-loop review interface for automated algorithmic pricing rollouts."
+        }
+      }
     },
     {
       "number": 1573,
@@ -3054,7 +3187,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Refactors AutomaticAssignmentForm in the Pricing Dashboard to be fully prop-driven, allowing it to be embedded in read-only and proposal review modes without mutating live database records (LOGDPO-2050). It separates form state management from network submission handlers. Reviewers should confirm that form dirty states and validation triggers function identically in both standalone and embedded modes.",
+        "diagram_mermaid": "flowchart TD\nCaller[\"Parent Component (Editor / Proposal Review)\"] --> Form[\"AutomaticAssignmentForm (Prop-Driven)\"]\nForm --> StateMgmt[\"Internal react-hook-form State\"]\nForm --> PropCallbacks[\"Trigger onSave(data) / onCancel() via Props\"]\nPropCallbacks --> ParentHandler[\"Parent Handles Submission or Preview Caching\"]",
+        "blocking": [],
+        "should_fix": [
+          "Verify form reset behavior when parent switches between different tier proposals"
+        ],
+        "nice_to_have": [
+          "Add Storybook story demonstrating the form in read-only mode"
+        ],
+        "verified": [
+          "Embedded editor unit tests verify prop callbacks fire with valid form payloads",
+          "Proposal preset utility tests verify tier state transformations pass cleanly",
+          "Preserves backwards compatibility with legacy AutomaticAssignmentPage routes"
+        ],
+        "repo_context": {
+          "architectural_role": "Dynamic Pricing Dashboard (Frontend Component Modernization)",
+          "em_strategic_lens": "Unblocks reusable configuration review across automated and manual pricing workflows."
+        }
+      }
     },
     {
       "number": 11,
@@ -4418,7 +4570,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Decommissions and prunes obsolete Logistics Vendor helm charts for DPS Real-Time Gateway (RTG) across legacy clusters in logistics-kubernetes. It cleans up unusedGotmpl templates and secret manifests across ldt01 and ldt04 clusters following the modern EKS migration. Reviewers should verify that no production workloads or DNS aliases point to the deprecated RTG release names.",
+        "diagram_mermaid": "flowchart TD\nLegacyCluster[\"Legacy EKS Clusters (ldt01, ldt04)\"] --> DeprecatedCharts[\"Unused Vendor Gotmpl & Secrets\"]\nDeprecatedCharts --> CleanupAction[\"Delete Obsolete Helm Chart Directories\"]\nCleanupAction --> ModernEks[\"Active Production Clusters (EU01, AP01) Cleaned\"]",
+        "blocking": [],
+        "should_fix": [
+          "Verify Spinnaker deployment pipelines no longer trigger deployment stages on the removed paths"
+        ],
+        "nice_to_have": [
+          "Archive deprecated gotmpl configurations in internal documentation repo"
+        ],
+        "verified": [
+          "Removes 100 deprecated configuration files without impacting active cluster releases",
+          "GitOps repository size and Helm chart compilation latency reduced",
+          "Aligns with infrastructure cost optimization by terminating legacy cluster resources"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Kubernetes (GitOps Hygiene & Deprecated Chart Pruning)",
+          "em_strategic_lens": "Infrastructure housekeeping eliminating configuration drift and dead release definitions."
+        }
+      }
     },
     {
       "number": 16408,
@@ -4519,7 +4690,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Removes legacy Locust load testing suites and chart values for DPS RTG and surge testing from old clusters in logistics-kubernetes. It prunes obsolete bitmap, surge, and dps-only Locust test manifests from chart-values/locust. Reviewers should confirm that active performance and soak testing pipelines have transitioned to the modern load-testing frameworks.",
+        "diagram_mermaid": "flowchart TD\nOldLocust[\"Deprecated Locust Charts: dps-only-bitmap, dps-surge\"] --> Prune[\"Delete Manifests from chart-values/locust\"]\nPrune --> ModernTest[\"Active Load Tests: Distributed K6 & Gatling Frameworks\"]",
+        "blocking": [],
+        "should_fix": [
+          "Ensure Jenkins/Drone CI load test job definitions no longer invoke deleted Locust charts"
+        ],
+        "nice_to_have": [
+          "Verify that Locust worker IAM roles can be decommissioned in Terraform"
+        ],
+        "verified": [
+          "45 dead load-testing files removed from GitOps repository",
+          "Prevents accidental deployment of outdated load-test manifests onto live staging clusters",
+          "Eliminates stale secret placeholders from the codebase"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Kubernetes (Testing Infrastructure Cleanup)",
+          "em_strategic_lens": "Reduces infrastructure maintenance overhead by retiring obsolete load-testing tooling."
+        }
+      }
     },
     {
       "number": 16180,
@@ -4619,7 +4809,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Introduces ingress slow-start flags and JIT pre-readiness warm-up configurations for dynamic-pricing-api in logistics-kubernetes (LOGDPW-2810). It configures Envoy slow-start windows in values.yaml to gradually ramp traffic onto newly scheduled pods, eliminating cold-start CPU throttling spikes. Reviewers should verify that slow-start durations in production do not exceed 60 seconds.",
+        "diagram_mermaid": "flowchart TD\nNewPod[\"New dynamic-pricing-api Pod Scheduled\"] --> JitWarmup[\"JIT Pre-Readiness Warm-up Probe\"]\nJitWarmup --> SlowStart[\"Envoy Ingress Slow-Start Ramp (0% -> 100%)\"]\nSlowStart --> SteadyState[\"Full Traffic Allocation Without Latency Spikes\"]",
+        "blocking": [],
+        "should_fix": [
+          "Confirm that Envoy slow-start annotations are supported in the target regional EKS cluster versions"
+        ],
+        "nice_to_have": [
+          "Add Grafana dashboard panel comparing p99 latency during rolling deployments before and after slow-start"
+        ],
+        "verified": [
+          "Targeted specifically to high-throughput production clusters (PK-TC, EC) and load-test profiles",
+          "Helm values gotmpl syntax passes validation without rendering syntax errors",
+          "Prevents 502/504 gateway timeout surges during horizontal autoscaling events"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Kubernetes (EKS Ingress & Pod Lifecycle Optimization)",
+          "em_strategic_lens": "Critical infrastructure stability upgrade eliminating pod cold-start latency regressions."
+        }
+      }
     },
     {
       "number": 15871,
@@ -4824,7 +5033,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Increases Kafka topic message byte limits (max.message.bytes) on multiple-fee shadow and repartitioned traffic topics in logistics-kubernetes. It prevents large basket payloads and multi-tier fee breakdown events from being rejected by Kafka brokers during high-concurrency peak traffic. Reviewers should verify that downstream Kafka consumer buffer limits are bumped to match the new topic payload ceiling.",
+        "diagram_mermaid": "flowchart TD\nMultiFeeApi[\"dynamic-pricing-api Multi-Fee Engine\"] --> LargeEvent[\"Large Surcharge Breakdown Event (>1MB)\"]\nLargeEvent --> KafkaTopic{\"Topic max.message.bytes (Increased)\"}\nKafkaTopic -- \"Allowed\" --> BrokerStore[(\"Kafka Broker Stored & Partitioned\")]\nKafkaTopic -- \"Exceeded\" --> RejectionDrop[\"MessageSizeTooLargeException (Resolved)\"]",
+        "blocking": [],
+        "should_fix": [
+          "Verify that Kafka consumer max.partition.fetch.bytes in analytics ingester accommodates larger messages"
+        ],
+        "nice_to_have": [
+          "Monitor Kafka broker network bandwidth following peak dinner traffic rollout"
+        ],
+        "verified": [
+          "Targeted specifically to base and shadow traffic-comparison multiple-fee repartitioned topics",
+          "Strimzi KafkaTopic CRD manifests adhere to cluster operator specifications",
+          "Eliminates silent event drops on multi-item supermarket and grocery orders"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Kubernetes (Strimzi Kafka Streaming Infrastructure)",
+          "em_strategic_lens": "Protects event delivery integrity for heavy basket orders under the new Multi-Fee architecture."
+        }
+      }
     },
     {
       "number": 5395,
@@ -5066,7 +5294,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Standardizes alerting labels and metadata across 56 alert files in logistics-alerts for Customer Pricing Logistics (CPL). It ensures that all alert definitions include mandatory dh_country, dh_env, and alert_type tags, and updates dashboard drill-down links. Reviewers should confirm that Alertmanager routing trees match the updated label hierarchy.",
+        "diagram_mermaid": "flowchart TD\nPrometheus[\"Prometheus Alert Evaluation\"] --> LabelCheck[\"Standardized Labels: dh_app, dh_country, alert_type\"]\nLabelCheck --> RouteTree[\"Alertmanager Routing Tree\"]\nRouteTree --> CorrectChannel[\"Routes to #log-customer-pricing with Drill-down Link\"]",
+        "blocking": [],
+        "should_fix": [
+          "Confirm that OpsGenie escalation policies recognize the updated alert_type labels"
+        ],
+        "nice_to_have": [
+          "Automate label schema validation via pre-commit Git hook"
+        ],
+        "verified": [
+          "Standardizes labels across delay-service, delivery-areas, and dynamic-pricing-api",
+          "Eliminates misrouted alerts from missing dh_env annotations",
+          "Validates with central PrometheusRule schema checkers"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Alerts & Monitoring (CPL Telemetry Governance)",
+          "em_strategic_lens": "Domain-wide observability hygiene ensuring accurate incident routing and dashboard linking."
+        }
+      }
     },
     {
       "number": 5076,
@@ -5362,7 +5609,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Adds critical Prometheus alerts detecting Horizontal Pod Autoscaler (HPA) scaling failures and pod crashloops in dynamic-pricing-service (LOGP-3576). It evaluates kube_hpa_status_condition{status='False', condition='AbleToScale'} over 5 minutes to page on-call before checkout queues saturate. Reviewers should check alert routing tags to ensure pages route directly to the Mechanisms on-call pager.",
+        "diagram_mermaid": "flowchart TD\nTrafficSpike[\"Peak Checkout Traffic Surge\"] --> HpaCheck{\"HPA AbleToScale = False?\"}\nHpaCheck -- \"Persists > 5m\" --> AlertTrigger[\"Prometheus: DpsHpaScalingFailure\"]\nAlertTrigger --> OpsGenie[\"OpsGenie Critical Pager + Slack Alert\"]\nHpaCheck -- \"Scaled Successfully\" --> NormalScale[\"Target Replicas Allocated\"]",
+        "blocking": [],
+        "should_fix": [
+          "Verify alert threshold does not fire during planned node-draining maintenance windows"
+        ],
+        "nice_to_have": [
+          "Include current vs max replicas in the alert notification summary annotation"
+        ],
+        "verified": [
+          "Unit tests in prometheus/dynamic-pricing-orchestration/tests verify alert trigger and resolution cycles",
+          "5-minute duration window prevents alert flapping during transient pod spin-up latency",
+          "Targets both dynamic-pricing-service and workspace orchestration helm deployments"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Alerts & Monitoring (Capacity & Autoscaling Observability)",
+          "em_strategic_lens": "Frontline operational protection preventing checkout queuing during high-traffic marketing events."
+        }
+      }
     },
     {
       "number": 4789,
@@ -5568,7 +5834,26 @@
           }
         ]
       },
-      "aiReview": null
+      "aiReview": {
+        "summary": "Demotes the lower-threshold Envoy upstream error ratio alert from Critical to Warning in logistics-alerts. It decouples high-severity pages (reserved for error rates > 15%) from minor transient network blips (5% threshold), preserving on-call focus. Reviewers should confirm that persistent 5% error rates still trigger warning notifications in Slack.",
+        "diagram_mermaid": "flowchart TD\nEnvoyMetrics[\"Envoy Upstream 5xx Response Rate\"] --> ThresholdCheck{\"Error Rate Threshold\"}\nThresholdCheck -- \"> 15% Error Rate\" --> Sev1[\"CRITICAL Alert: PagerDuty Page\"]\nThresholdCheck -- \"5% - 15% Error Rate\" --> Sev3[\"WARNING Alert: Slack Notification Only\"]\nThresholdCheck -- \"< 5% Error Rate\" --> NormalOps[\"Normal Operations\"]",
+        "blocking": [],
+        "should_fix": [
+          "Confirm team runbook distinguishes between Sev-1 page and Sev-3 warning response protocols"
+        ],
+        "nice_to_have": [
+          "Include service name in alert title for faster Slack triage"
+        ],
+        "verified": [
+          "Critical paging is preserved for severe service disruptions",
+          "Prunes phantom wake-up calls caused by momentary downstream 5% error blips",
+          "Alert syntax validates against Kube-Prometheus rule linting"
+        ],
+        "repo_context": {
+          "architectural_role": "Logistics Alerts & Monitoring (Alert Severity & Escalation Hierarchy)",
+          "em_strategic_lens": "Reduces on-call alarm fatigue and defends developer focus during on-call rotations."
+        }
+      }
     },
     {
       "number": 3811,
